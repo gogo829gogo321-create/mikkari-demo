@@ -3,106 +3,364 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ミッカリ - 地域活動マッチングアプリ</title>
+    <title>ミッカリ - 地域活動マッチングアプリ（複数市連携版）</title>
     <!-- Tailwind CSS (CDN) -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome (Icons) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             word-break: break-word;
             overflow-wrap: break-word;
+            background: #0f172a;
         }
-        .tab-active {
-            border-bottom: 3px solid #0284c7;
+        .nav-active {
             color: #0284c7;
-            font-weight: bold;
+            font-weight: 800;
         }
-        .fade-in {
-            animation: fadeIn 0.3s ease-in-out forwards;
+        .fade-in-up {
+            animation: fadeInUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px) scale(0.98); }
             to { opacity: 1; transform: translateY(0); }
         }
-        /* カスタムスクロールバー */
+        .animated-gradient {
+            background: linear-gradient(-45deg, #0284c7, #0d9488, #6366f1, #0284c7);
+            background-size: 400% 400%;
+            animation: gradientBG 8s ease infinite;
+        }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        /* スポットライトハイライト */
+        .spotlight-active {
+            position: relative;
+            z-index: 45 !important;
+            box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.75), 0 0 15px rgba(2, 132, 199, 0.9) !important;
+            border-radius: 1rem;
+            transition: all 0.3s ease;
+        }
         ::-webkit-scrollbar {
-            width: 6px;
+            width: 4px;
         }
         ::-webkit-scrollbar-thumb {
             background: #cbd5e1;
             border-radius: 9999px;
         }
+
+        /* ---- ミッカリ UI改善：読みやすさ・操作性・レスポンシブ ---- */
+        :root {
+            color-scheme: light;
+            --brand: #087eaa;
+            --brand-dark: #075985;
+            --ink: #172b3a;
+            --muted: #526575;
+        }
+        html { font-size: 16px; }
+        body {
+            background: #eef4f7;
+            color: var(--ink);
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
+        }
+        button, input, select, textarea { font: inherit; }
+        button { min-height: 40px; cursor: pointer; }
+        input, select, textarea {
+            min-height: 44px;
+            font-size: 14px !important;
+            color: #172b3a;
+        }
+        textarea { min-height: 88px; }
+        input::placeholder, textarea::placeholder { color: #718096; opacity: 1; }
+        :focus-visible {
+            outline: 3px solid #38bdf8 !important;
+            outline-offset: 2px;
+        }
+        /* 9〜11px指定の補助文字を拡大し、読みやすさを統一 */
+        [class*="text-[9px]"] { font-size: 12px !important; line-height: 1.45 !important; }
+        [class*="text-[10px]"] { font-size: 12px !important; line-height: 1.5 !important; }
+        [class*="text-[11px]"] { font-size: 13px !important; line-height: 1.5 !important; }
+        .text-xs { font-size: 13px !important; line-height: 1.55 !important; }
+        .text-sm { line-height: 1.55 !important; }
+        .prototype-notice { font-size: 13px; line-height: 1.5; }
+        .app-shell { background: #f6f9fb; }
+        .app-shell header { box-shadow: 0 2px 8px rgba(15, 23, 42, .05); }
+        .app-shell main { scroll-behavior: smooth; }
+        .app-shell main > section,
+        .app-shell main [id^="page-"] { min-width: 0; }
+        .app-shell main .bg-white.rounded-2xl,
+        .app-shell main .bg-white.rounded-xl {
+            box-shadow: 0 2px 10px rgba(15, 23, 42, .045);
+        }
+        .app-shell button { transition: background-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+        .app-shell button:active { transform: translateY(1px); }
+        .app-shell footer button { min-height: 48px; font-size: 12px; }
+        .app-shell footer button i { font-size: 17px; }
+        .app-shell label { font-size: 13px; }
+        .app-shell .overflow-x-auto { scrollbar-width: thin; }
+        @media (min-width: 768px) {
+            body { padding: 24px; }
+            .app-shell {
+                min-height: calc(100vh - 48px);
+                border-radius: 24px;
+            }
+            .app-shell header > div:first-child,
+            .app-shell header nav > div,
+            .app-shell main,
+            .app-shell footer > div,
+            .prototype-notice,
+            #student-badge-alert {
+                padding-left: clamp(20px, 3vw, 40px);
+                padding-right: clamp(20px, 3vw, 40px);
+            }
+            .app-shell main {
+                width: 100%;
+                max-width: 1120px;
+                margin: 0 auto;
+                padding-top: 28px;
+                padding-bottom: 28px;
+            }
+            .app-shell main > section { max-width: 100%; }
+            .app-shell main .grid { gap: 16px; }
+            .app-shell footer { position: sticky; }
+        }
+        @media (max-width: 380px) {
+            .app-shell header > div:first-child { padding-left: 12px; padding-right: 12px; }
+            .app-shell main { padding-left: 12px; padding-right: 12px; }
+            .app-shell .prototype-notice { font-size: 12px; }
+        }
+
+
+        /* カレンダー専用UI */
+        .calendar-toolbar button { min-width: 40px; min-height: 40px; }
+        .calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
+        .calendar-weekday { text-align:center; color:#64748b; font-size:12px; font-weight:700; padding:7px 0; }
+        .calendar-day { min-width:0; min-height:62px; border:1px solid #e2e8f0; border-radius:12px; background:#fff; padding:6px 3px; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:5px; color:#334155; }
+        .calendar-day:hover { background:#f0f9ff; border-color:#7dd3fc; }
+        .calendar-day.is-outside { opacity:.35; background:#f8fafc; }
+        .calendar-day.is-today .day-number { background:#e0f2fe; color:#0369a1; border-radius:999px; width:27px; height:27px; display:grid; place-items:center; }
+        .calendar-day.is-selected { border:2px solid #0284c7; background:#f0f9ff; padding:5px 2px; }
+        .calendar-day .day-dots { display:flex; gap:3px; min-height:7px; }
+        .calendar-dot { width:6px; height:6px; border-radius:50%; display:inline-block; }
+        .calendar-dot.available { background:#0ea5e9; }
+        .calendar-dot.confirmed { background:#10b981; }
+        .calendar-dot.other { background:#f59e0b; }
+        @media (max-width:420px) { .calendar-day { min-height:52px; border-radius:9px; } .calendar-day .day-number { font-size:12px; } }
+    
+        /* 探究ポートフォリオPDF出力：まず画面内プレビューを表示 */
+        #portfolio-print-report { display: none; }
+        #portfolio-print-report.is-open {
+            display: flex;
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            align-items: flex-start;
+            justify-content: center;
+            overflow: auto;
+            padding: 18px;
+            background: rgba(15, 23, 42, .72);
+        }
+        #portfolio-print-panel {
+            width: min(900px, 100%);
+            margin: auto;
+            background: #fff;
+            color: #111827;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.25);
+            overflow: hidden;
+        }
+        #portfolio-print-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 16px;
+            background: #f1f5f9;
+            border-bottom: 1px solid #cbd5e1;
+        }
+        #portfolio-print-document {
+            padding: 28px 34px;
+            font-family: Arial, "Noto Sans JP", sans-serif;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+        #portfolio-print-document h1 { font-size: 28px; margin: 0 0 8px; }
+        #portfolio-print-document h2 { font-size: 18px; margin: 26px 0 8px; padding-bottom: 6px; border-bottom: 1px solid #cbd5e1; }
+        #portfolio-print-document .print-meta { color: #475569; font-size: 12px; }
+        #portfolio-print-document .print-card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin: 10px 0; break-inside: avoid; }
+        #portfolio-print-document .print-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        #portfolio-print-document .print-stat { border: 1px solid #dbeafe; background: #f8fafc; border-radius: 8px; padding: 12px; }
+        #portfolio-print-document .print-stat strong { display: block; font-size: 22px; }
+        #portfolio-print-document .print-label { color: #475569; font-size: 11px; }
+        #portfolio-print-document .print-status { display: inline-block; border: 1px solid #94a3b8; border-radius: 20px; padding: 2px 9px; font-size: 11px; }
+        #portfolio-print-document .print-note { margin-top: 28px; padding-top: 10px; border-top: 1px solid #cbd5e1; color: #64748b; font-size: 11px; }
+        @media (max-width: 560px) {
+            #portfolio-print-report.is-open { padding: 8px; }
+            #portfolio-print-document { padding: 18px 14px; }
+            #portfolio-print-document .print-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media print {
+            @page { size: A4; margin: 16mm; }
+            html, body { background: #fff !important; color: #111827 !important; }
+            body * { visibility: hidden !important; }
+            #portfolio-print-report, #portfolio-print-panel, #portfolio-print-document,
+            #portfolio-print-document * { visibility: visible !important; }
+            #portfolio-print-report {
+                display: block !important;
+                position: static !important;
+                inset: auto !important;
+                width: 100% !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                background: #fff !important;
+            }
+            #portfolio-print-panel {
+                width: 100% !important;
+                margin: 0 !important;
+                border: 0 !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                overflow: visible !important;
+            }
+            #portfolio-print-toolbar { display: none !important; }
+            #portfolio-print-document {
+                display: block !important;
+                padding: 0 !important;
+                font-size: 10.5pt !important;
+                line-height: 1.65 !important;
+            }
+            #portfolio-print-document h1 { font-size: 22pt; }
+            #portfolio-print-document h2 { font-size: 13pt; margin: 7mm 0 2mm; }
+            #portfolio-print-document .print-card { border-radius: 3mm; padding: 4mm; margin: 3mm 0; }
+            #portfolio-print-document .print-stat strong { font-size: 16pt; }
+        }
+
     </style>
 </head>
-<body class="bg-slate-900 min-h-screen flex items-center justify-center p-0 md:p-6 relative">
+<body class="min-h-screen flex items-start md:items-center justify-center p-0 md:p-6 relative">
 
-    <!-- PC表示時のスマホ外枠フレーム（PC時は幅max-mdのスマホ型、スマホ時は画面全幅） -->
-    <div class="w-full max-w-md bg-slate-50 min-h-screen md:min-h-[840px] md:max-h-[90vh] md:rounded-[40px] md:shadow-2xl md:border-[8px] md:border-slate-800 flex flex-col relative overflow-hidden">
+    <!-- 初回入口：登録する／登録せずに見る -->
+    <section id="welcome-gate" class="fixed inset-0 z-[100] flex items-center justify-center p-5 bg-gradient-to-br from-sky-50 via-white to-emerald-50">
+        <div class="w-full max-w-xl rounded-3xl bg-white border border-slate-200 shadow-xl p-7 sm:p-10 text-center space-y-6">
+            <div class="mx-auto w-16 h-16 rounded-2xl bg-sky-600 text-white flex items-center justify-center text-3xl shadow"><i class="fa-solid fa-hand-holding-heart"></i></div>
+            <div class="space-y-2"><p class="text-xs font-black tracking-[.2em] text-sky-700">地域活動マッチングサービス</p><h1 class="text-3xl sm:text-4xl font-black text-slate-800">ミッカリ</h1><p class="text-sm sm:text-base text-slate-600">高校生の「やってみたい」と地域の「困った」をつなぐ</p></div>
+            <div class="grid sm:grid-cols-2 gap-3 pt-2">
+                <button type="button" onclick="enterPublicBrowse()" class="rounded-2xl border-2 border-sky-600 bg-white hover:bg-sky-50 text-sky-800 p-5 text-left transition"><span class="block text-lg font-black"><i class="fa-solid fa-eye mr-2"></i>見る</span><span class="block text-xs text-slate-600 mt-1">登録せずに地域のイベント・講座・公開ボランティア情報を見る</span><span class="block text-[10px] font-bold text-emerald-700 mt-3">登録不要</span></button>
+                <button type="button" onclick="enterRegistration()" class="rounded-2xl bg-sky-600 hover:bg-sky-700 text-white p-5 text-left transition shadow"><span class="block text-lg font-black"><i class="fa-solid fa-user-plus mr-2"></i>新規登録</span><span class="block text-xs text-sky-50 mt-1">活動への参加・依頼の投稿をしたい方はこちら</span><span class="block text-[10px] font-bold text-white mt-3">対面確認・自治体承認あり</span></button>
+            </div>
+            <p class="text-[11px] text-slate-500">情報を見るだけなら登録は必要ありません。参加・依頼には登録と自治体の確認が必要です。</p>
+        </div>
+    </section>
 
-        <!-- ================= 1. 初回チュートリアル（オンボーディング） ================= -->
-        <div id="tutorial-overlay" class="absolute inset-0 bg-slate-900/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
-            <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center space-y-6 fade-in">
+    <!-- PC表示時のスマホ外枠フレーム（画面中央・縦長枠） -->
+    <div class="app-shell w-full max-w-md md:max-w-6xl bg-slate-50 min-h-screen md:min-h-[88vh] md:max-h-none md:rounded-3xl md:shadow-2xl md:border md:border-slate-200 flex flex-col relative overflow-hidden">
+
+        <!-- ================= 1. 初回ビジュアルチュートリアル（初期表示: 起動時スタート） ================= -->
+        <div id="tutorial-overlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center space-y-5 fade-in-up border border-slate-100">
+                
                 <div id="step-1" class="space-y-4">
-                    <div class="w-20 h-20 bg-sky-100 text-sky-600 rounded-full flex items-center justify-center text-3xl mx-auto shadow-inner">
-                        <i class="fa-solid fa-hand-holding-heart"></i>
+                    <div class="w-20 h-20 bg-gradient-to-tr from-sky-500 to-cyan-400 text-white rounded-full flex items-center justify-center text-3xl mx-auto shadow-lg relative">
+                        <i class="fa-solid fa-hand-holding-heart animate-bounce"></i>
                     </div>
-                    <div>
-                        <span class="text-xs font-bold text-sky-600 bg-sky-50 px-3 py-1 rounded-full border border-sky-200">STEP 1 / 3</span>
-                        <h2 class="text-lg font-bold text-slate-800 mt-2">地域の助け合いをスマートに</h2>
-                        <p class="text-xs text-slate-500 mt-2 leading-relaxed">
-                            買い物補助やイベント準備など、地域のお困りごとと高校生の意欲を安全につなぐプラットフォームです。
+                    <div class="space-y-1">
+                        <span class="text-[10px] font-black tracking-widest text-sky-600 bg-sky-50 px-3 py-1 rounded-full border border-sky-200">STEP 1 / 3</span>
+                        <h2 class="text-base font-extrabold text-slate-800 mt-2">地域の助け合いをスマートに</h2>
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            スーパーでの買い物補助や地域イベントの設営など、安全な公共の場での頼みごとと高校生をつなぎます。
                         </p>
                     </div>
-                    <button onclick="nextStep(2)" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 rounded-xl text-xs transition shadow-md">
+                    <button onclick="nextStep(2)" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 rounded-2xl text-xs transition shadow-md">
                         次へ進む <i class="fa-solid fa-arrow-right ml-1"></i>
                     </button>
                 </div>
 
                 <div id="step-2" class="space-y-4 hidden">
-                    <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-3xl mx-auto shadow-inner">
+                    <div class="w-20 h-20 bg-gradient-to-tr from-emerald-500 to-teal-400 text-white rounded-full flex items-center justify-center text-3xl mx-auto shadow-lg relative">
                         <i class="fa-regular fa-calendar-check"></i>
                     </div>
-                    <div>
-                        <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">STEP 2 / 3</span>
-                        <h2 class="text-lg font-bold text-slate-800 mt-2">アプリ内カレンダーで自動同期</h2>
-                        <p class="text-xs text-slate-500 mt-2 leading-relaxed">
-                            空き時間を登録しておけばAIが自動マッチング。手挙げて決定したお手伝いは自動でカレンダーに入ります。
+                    <div class="space-y-1">
+                        <span class="text-[10px] font-black tracking-widest text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">STEP 2 / 3</span>
+                        <h2 class="text-base font-extrabold text-slate-800 mt-2">空き時間登録×スキルマッチ</h2>
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            空いている日時と得意なことを登録すると、条件に合う地域の依頼を探しやすくなります。
                         </p>
                     </div>
-                    <button onclick="nextStep(3)" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 rounded-xl text-xs transition shadow-md">
+                    <button onclick="nextStep(3)" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-2xl text-xs transition shadow-md">
                         次へ進む <i class="fa-solid fa-arrow-right ml-1"></i>
                     </button>
                 </div>
 
                 <div id="step-3" class="space-y-4 hidden">
-                    <div class="w-20 h-20 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center text-3xl mx-auto shadow-inner">
-                        <i class="fa-solid fa-coins"></i>
+                    <div class="w-20 h-20 bg-gradient-to-tr from-amber-500 to-orange-400 text-white rounded-full flex items-center justify-center text-3xl mx-auto shadow-lg relative">
+                        <i class="fa-solid fa-award"></i>
                     </div>
-                    <div>
-                        <span class="text-xs font-bold text-amber-600 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">STEP 3 / 3</span>
-                        <h2 class="text-lg font-bold text-slate-800 mt-2">ポイント獲得＆地域で還元</h2>
-                        <p class="text-xs text-slate-500 mt-2 leading-relaxed">
-                            活動で貯まったポイントはQR決済での買い物や寄付が可能。自らの振り返りも実績ログとして蓄積されます。
+                    <div class="space-y-1">
+                        <span class="text-[10px] font-black tracking-widest text-amber-600 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">STEP 3 / 3</span>
+                        <h2 class="text-base font-extrabold text-slate-800 mt-2">実績をポートフォリオで蓄積</h2>
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            活動ごとの気づきや学びを記録して、自分の探究ポートフォリオにまとめられます。
                         </p>
                     </div>
-                    <button onclick="finishTutorial()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-xs transition shadow-md">
-                        さっそくはじめる <i class="fa-solid fa-check ml-1"></i>
+                    <button onclick="finishTutorial()" class="w-full animated-gradient text-white font-bold py-3.5 rounded-2xl text-xs transition shadow-xl">
+                        さっそくはじめる <i class="fa-solid fa-sparkles ml-1"></i>
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- ================= 2. アプリ本体ヘッダー ================= -->
+        <!-- ================= 2. スマホ枠内固定 吹き出しガイドツアー ================= -->
+        <div id="tour-overlay" class="absolute inset-0 z-40 bg-slate-900/60 backdrop-blur-[2px] hidden flex flex-col justify-between p-4 pointer-events-auto">
+            <!-- スキップボタン -->
+            <div class="flex justify-end pt-2 z-50">
+                <button onclick="endTour()" class="bg-slate-800/90 hover:bg-slate-800 text-white text-[11px] font-bold px-3 py-1.5 rounded-full shadow border border-slate-700">
+                    スキップ <i class="fa-solid fa-xmark ml-1"></i>
+                </button>
+            </div>
+
+            <!-- スマホ枠の下部に綺麗に収まるカード型ガイド吹き出し -->
+            <div class="bg-white rounded-3xl p-4 shadow-2xl border-2 border-sky-500 fade-in-up space-y-2.5 z-50 mb-12 md:mb-14">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                    <span class="text-[10px] font-black text-sky-600 bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200" id="tour-step-badge">
+                        ガイド 1 / 4
+                    </span>
+                    <span class="text-[11px] font-bold text-slate-400" id="tour-target-title">プロフィール＆得意スキル</span>
+                </div>
+
+                <div class="space-y-1">
+                    <h3 class="text-xs font-bold text-slate-800" id="tour-title">1. プロフィールと登録スキル</h3>
+                    <p class="text-[11px] text-slate-600 leading-relaxed" id="tour-desc">
+                        学校名や得意なスキルが表示されます。ポイントはお買い物や寄付に使えます！
+                    </p>
+                </div>
+
+                <div class="flex justify-between items-center pt-2 border-t border-slate-100">
+                    <button id="tour-prev-btn" onclick="prevTourStep()" class="text-slate-400 hover:text-slate-600 text-xs font-bold px-2 py-1 hidden">
+                        <i class="fa-solid fa-chevron-left mr-1"></i>戻る
+                    </button>
+                    <div class="flex space-x-1.5 ml-auto">
+                        <button id="tour-next-btn" onclick="nextTourStep()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition shadow">
+                            次へ <i class="fa-solid fa-chevron-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 3. アプリヘッダー ================= -->
         <header class="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-30 flex-shrink-0">
             <div class="px-4 py-3 flex items-center justify-between">
                 <div class="flex items-center space-x-2">
-                    <div class="bg-sky-600 text-white p-1.5 rounded-xl text-base font-black tracking-wider flex items-center shadow-sm">
+                    <div class="bg-sky-600 text-white p-1.5 rounded-xl text-sm font-black tracking-wider flex items-center shadow-sm">
                         <i class="fa-solid fa-hand-holding-heart mr-1.5"></i>ミッカリ
                     </div>
                     <span class="bg-sky-100 text-sky-800 text-[10px] px-2 py-0.5 rounded-full font-bold">
-                        〇〇市
+                        デモ地域
                     </span>
                 </div>
 
@@ -110,193 +368,381 @@
                     <button onclick="openModal('modal-my-qr')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold px-2.5 py-1.5 rounded-lg transition border flex items-center">
                         <i class="fa-solid fa-qrcode text-sky-600 mr-1"></i>マイQR
                     </button>
-                    <button onclick="openModal('modal-auth')" class="bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg transition shadow-sm">
+                    <button onclick="openModal('modal-auth'); setAuthMode('login')" class="bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg transition shadow-sm">
                         ログイン
                     </button>
                 </div>
             </div>
 
+            <!-- モード切り替え（高校生 / 地域市民 / 自治体管理） -->
             <nav class="bg-white border-t border-slate-100">
                 <div class="flex justify-around text-xs font-medium">
-                    <button onclick="switchMode('student')" id="tab-student" class="py-2.5 px-1 tab-active transition flex items-center">
+                    <button onclick="switchRoleMode('student')" id="role-student" class="py-2.5 px-1 font-bold text-sky-600 border-b-2 border-sky-600 transition flex items-center">
                         <i class="fa-solid fa-graduation-cap mr-1"></i>高校生
                     </button>
-                    <button onclick="switchMode('citizen')" id="tab-citizen" class="py-2.5 px-1 text-slate-500 hover:text-slate-700 transition flex items-center">
+                    <button onclick="switchRoleMode('citizen')" id="role-citizen" class="py-2.5 px-1 text-slate-500 hover:text-slate-700 transition flex items-center">
                         <i class="fa-solid fa-heart mr-1"></i>地域市民
                     </button>
-                    <button onclick="switchMode('admin')" id="tab-admin" class="py-2.5 px-1 text-slate-500 hover:text-slate-700 transition flex items-center">
-                        <i class="fa-solid fa-building-user mr-1"></i>運営
+                    <button onclick="switchRoleMode('admin')" id="role-admin" class="py-2.5 px-1 text-slate-500 hover:text-slate-700 transition flex items-center">
+                        <i class="fa-solid fa-building-user mr-1"></i>自治体管理
                     </button>
                 </div>
             </nav>
         </header>
 
-        <!-- 注意事項アナウンス（※学生モード時のみ表示） -->
-        <div id="student-badge-alert" class="bg-amber-50 border-b border-amber-200 px-3 py-1.5 text-[11px] text-amber-900 text-center font-medium fade-in flex-shrink-0">
-            <i class="fa-solid fa-shield-halved text-amber-600 mr-1"></i>
-            活動時は<strong>【お手伝いバッジ（胸部着用）】</strong>を装着してください。
+        <div class="prototype-notice px-4 py-2 bg-sky-50 border-b border-sky-100 text-sky-900 text-sm">
+            <i class="fa-solid fa-circle-info mr-1.5" aria-hidden="true"></i>
+            <strong>プロトタイプ表示</strong>：ポイント・実績・承認状態などはサンプルです。実際の本人確認・個人情報管理・自治体間連携・募集審査は行いません。
         </div>
 
-        <!-- メインコンテンツ（スクロール可能エリア） -->
-        <main class="px-4 py-4 flex-grow overflow-y-auto w-full space-y-5">
+        <div class="px-4 py-2 bg-amber-50 border-b border-amber-100 text-amber-900 text-xs">このデモには実在する個人情報を入力しないでください。自治体管理・個人情報を開発側が保有しない構成は、実システムでの設計・契約・監査が必要です。</div>
 
-            <!-- 高校生モード -->
-            <section id="mode-student" class="space-y-4 fade-in">
-                <!-- プロフィール＆獲得ポイント -->
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-12 h-12 bg-sky-100 text-sky-600 rounded-full flex items-center justify-center text-xl font-bold shadow-inner flex-shrink-0">
-                            <i class="fa-solid fa-user-graduate"></i>
-                        </div>
-                        <div class="overflow-hidden">
-                            <div class="flex items-center space-x-1.5">
-                                <h2 class="text-base font-bold text-slate-800 truncate" id="profile-name">未登録ユーザー</h2>
-                                <span class="bg-emerald-100 text-emerald-800 text-[9px] px-1.5 py-0.5 rounded font-bold flex-shrink-0">
-                                    確認済
-                                </span>
-                            </div>
-                            <p class="text-[11px] text-slate-500 truncate mt-0.5">
-                                <span id="profile-school">学校未設定</span> <span id="profile-grade"></span> / バッジNo: <span class="font-mono font-bold text-slate-700">MK-2026-8802</span>
-                            </p>
-                        </div>
+        <!-- 注意事項アナウンス -->
+        <div id="student-badge-alert" class="bg-amber-50 border-b border-amber-200 px-3 py-1.5 text-[11px] text-amber-900 text-center font-medium flex-shrink-0">
+            <i class="fa-solid fa-shield-halved text-amber-600 mr-1"></i>
+            活動時は<strong>【固有ID付き腕章】</strong>を装着する想定です（実際の交付・本人確認は未実装）。
+        </div>
+
+        <!-- ================= 4. メイン表示エリア ================= -->
+        <div id="auth-success-notice" role="status" aria-live="polite" class="hidden mx-3 mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-bold text-emerald-800"></div>
+        <main id="main-scroll-area" class="px-4 py-4 flex-grow overflow-y-auto w-full space-y-4">
+
+            <!-- 登録不要の公開閲覧ゾーン -->
+            <section id="public-browse-zone" class="space-y-3">
+                <div class="bg-gradient-to-r from-sky-50 to-emerald-50 border border-sky-100 rounded-2xl p-4 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div><p class="text-[10px] font-bold tracking-wider text-sky-700">PUBLIC AREA</p><h2 class="text-base font-black text-slate-800">登録しなくても見られる地域情報</h2></div>
+                        <span class="text-[10px] bg-emerald-100 text-emerald-800 rounded-full px-2 py-1 font-bold whitespace-nowrap"><i class="fa-solid fa-eye mr-1"></i>登録不要</span>
                     </div>
-
-                    <div class="grid grid-cols-2 gap-2 pt-2 border-t text-center">
-                        <div class="bg-slate-50 py-1.5 rounded-xl border border-slate-100">
-                            <span class="block text-[9px] text-slate-500">獲得ポイント</span>
-                            <span class="text-lg font-black text-sky-600" id="student-points">600</span> <span class="text-xs font-bold text-slate-600">pt</span>
-                        </div>
-                        <div class="bg-slate-50 py-1.5 rounded-xl border border-slate-100">
-                            <span class="block text-[9px] text-slate-500">お手伝い完了</span>
-                            <span class="text-lg font-black text-emerald-600">3</span> <span class="text-xs font-bold text-slate-600">回</span>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-2 pt-1">
-                        <button onclick="openModal('modal-use-points')" class="bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold py-2 rounded-xl transition shadow-sm">
-                            <i class="fa-solid fa-basket-shopping mr-1"></i>使う・寄付
-                        </button>
-                        <button onclick="openModal('modal-badge-info')" class="bg-slate-800 text-white text-[11px] font-bold py-2 rounded-xl hover:bg-slate-700 transition">
-                            <i class="fa-solid fa-id-card mr-1"></i>バッジ確認
-                        </button>
+                    <p class="text-xs text-slate-600">地域のお祭り・イベント・講座・公開ボランティア情報は、アカウント登録やログインをしなくても閲覧できます。依頼の投稿や活動への応募には登録・対面確認・自治体の承認が必要です。</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                        <button type="button" onclick="filterPublicEvents('all')" class="rounded-xl bg-white border border-sky-200 p-2 font-bold text-sky-800"><i class="fa-solid fa-list mr-1"></i>すべて</button>
+                        <button type="button" onclick="filterPublicEvents('event')" class="rounded-xl bg-white border p-2 font-bold text-slate-700"><i class="fa-solid fa-calendar-days mr-1"></i>地域イベント</button>
+                        <button type="button" onclick="filterPublicEvents('volunteer')" class="rounded-xl bg-white border p-2 font-bold text-slate-700"><i class="fa-solid fa-hands-helping mr-1"></i>公開ボランティア</button>
                     </div>
                 </div>
-
-                <!-- 📅 アプリ内カレンダー管理セクション -->
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
-                    <div class="flex items-center justify-between border-b pb-2">
-                        <div>
-                            <h3 class="font-bold text-slate-800 text-xs flex items-center">
-                                <i class="fa-regular fa-calendar-days text-sky-600 mr-1.5"></i>活動予定・空き時間カレンダー
-                            </h3>
-                        </div>
-                        <button onclick="openModal('modal-add-schedule')" class="bg-sky-600 hover:bg-sky-700 text-white text-[10px] font-bold px-2 py-1 rounded-lg transition shadow-sm">
-                            <i class="fa-solid fa-plus mr-1"></i>追加
-                        </button>
-                    </div>
-
-                    <div id="calendar-event-list" class="space-y-2 text-xs">
-                        <div class="bg-sky-50 p-2.5 rounded-xl border border-sky-200">
-                            <div class="flex justify-between items-center mb-0.5">
-                                <span class="font-bold text-sky-900 text-[11px]"><i class="fa-regular fa-clock mr-1"></i>10月24日(土) 10:00 - 15:00</span>
-                                <span class="bg-sky-200 text-sky-800 text-[9px] px-1.5 py-0.5 rounded font-bold">空き時間</span>
-                            </div>
-                            <p class="text-[10px] text-slate-600">登録済み（お手伝い募集中）</p>
-                        </div>
-                    </div>
+                <div id="public-event-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <article data-public-type="event" class="bg-white rounded-xl border border-slate-200 p-3 space-y-1"><div class="flex justify-between gap-2"><span class="text-[10px] font-bold text-sky-700">地域イベント</span><span class="text-[10px] text-slate-400">閲覧用サンプル</span></div><h3 class="text-sm font-bold text-slate-800">地域交流フェスタ</h3><p class="text-xs text-slate-600">地域の出店・交流・ステージ発表など</p><p class="text-[10px] text-slate-500">開催日・会場：自治体からのお知らせを掲載</p></article>
+                    <article data-public-type="event" class="bg-white rounded-xl border border-slate-200 p-3 space-y-1"><div class="flex justify-between gap-2"><span class="text-[10px] font-bold text-sky-700">講座・交流会</span><span class="text-[10px] text-slate-400">閲覧用サンプル</span></div><h3 class="text-sm font-bold text-slate-800">スマートフォン相談会</h3><p class="text-xs text-slate-600">基本操作を地域の人と一緒に学ぶ会</p><p class="text-[10px] text-slate-500">開催日・会場：自治体からのお知らせを掲載</p></article>
+                    <article data-public-type="volunteer" class="bg-white rounded-xl border border-slate-200 p-3 space-y-1"><div class="flex justify-between gap-2"><span class="text-[10px] font-bold text-emerald-700">公開ボランティア</span><span class="text-[10px] text-slate-400">閲覧用サンプル</span></div><h3 class="text-sm font-bold text-slate-800">公園の清掃活動</h3><p class="text-xs text-slate-600">地域の人と一緒に公園をきれいにする活動</p><p class="text-[10px] text-slate-500">応募・参加には登録と自治体の承認が必要</p></article>
                 </div>
-
-                <!-- 募集一覧 -->
-                <div class="space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-bold text-xs text-slate-800 flex items-center">
-                            <i class="fa-solid fa-list-check text-sky-600 mr-1.5"></i>AI最適マッチング中のお困りごと
-                        </h3>
-                    </div>
-
-                    <div id="student-job-list" class="space-y-3">
-                        <!-- JSで動的生成 -->
-                    </div>
-                </div>
-
-                <!-- 公式活動実績ログ証明書 -->
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
-                    <div class="flex items-center justify-between border-b pb-2">
-                        <h3 class="font-bold text-slate-800 text-xs flex items-center">
-                            <i class="fa-solid fa-award text-amber-500 mr-1.5"></i>〇〇市公式 活動実績ログ
-                        </h3>
-                        <button onclick="openModal('modal-reflection-edit')" class="text-sky-600 hover:underline text-[10px] font-bold">
-                            <i class="fa-solid fa-pen-to-square mr-0.5"></i>編集
-                        </button>
-                    </div>
-
-                    <div class="bg-slate-50 p-3 rounded-xl space-y-2 border">
-                        <div class="flex justify-between items-start">
-                            <div>
-                                <span class="text-[9px] bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded font-bold">CERT-2026-9041</span>
-                                <h4 class="font-bold text-xs text-slate-800 mt-0.5">買い物補助および重い荷物の運搬支援</h4>
-                            </div>
-                            <span class="text-[9px] text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">完了</span>
-                        </div>
-                        <div class="text-[10px] text-slate-600 space-y-0.5">
-                            <p><i class="fa-regular fa-calendar mr-1"></i>2026年10月15日 15:30 - 16:30</p>
-                        </div>
-                        <div class="border-t pt-1.5 mt-1">
-                            <span class="text-[10px] font-bold text-slate-700 block mb-0.5">探究の振り返り（気づき・学び）:</span>
-                            <p id="reflection-text-display" class="text-[10px] text-slate-600 bg-white p-2 rounded border italic">
-                                「高齢の方が普段の買い物で重いお米を運ぶ苦労を実感しました。地域のバリアフリーの重要性を学ぶ機会となりました。」
-                            </p>
-                        </div>
-                    </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-200 p-3">
+                    <p class="text-[11px] text-slate-600">参加したい・依頼したい場合は登録へ進んでください。</p>
+                    <button type="button" onclick="openModal('modal-auth'); setAuthMode('register')" class="bg-sky-600 text-white rounded-lg px-3 py-2 text-xs font-bold"><i class="fa-solid fa-user-plus mr-1"></i>登録して参加する</button>
                 </div>
             </section>
 
-            <!-- 地域市民モード -->
-            <section id="mode-citizen" class="hidden space-y-4 fade-in">
+            <!-- 【高校生モード】 -->
+            <section id="mode-student" class="space-y-4">
+                
+                <!-- 画面①：ホーム（マッチング＆プロフ） -->
+                <div id="page-student-home" class="space-y-4">
+                    <!-- ターゲット①: プロフィール＆獲得ポイント -->
+                    <div id="tour-target-1" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-12 bg-sky-100 text-sky-600 rounded-full flex items-center justify-center text-xl font-bold shadow-inner flex-shrink-0">
+                                <i class="fa-solid fa-user-graduate"></i>
+                            </div>
+                            <div class="overflow-hidden">
+                                <div class="flex items-center space-x-1.5">
+                                    <h2 class="text-base font-bold text-slate-800 truncate" id="profile-name">未登録ユーザー</h2>
+                                    <span class="bg-emerald-100 text-emerald-800 text-[9px] px-1.5 py-0.5 rounded font-bold flex-shrink-0">
+                                        デモ表示
+                                    </span>
+                                </div>
+                                <p class="text-[11px] text-slate-500 truncate mt-0.5">
+                                    <span id="profile-school">学校未設定</span> <span id="profile-grade"></span> / バッジNo: <span class="font-mono font-bold text-slate-700">MK-2026-8802</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- スキルタグ表示 -->
+                        <div class="bg-slate-50 p-2 rounded-xl border border-slate-100 flex items-center space-x-1.5 overflow-x-auto text-[10px]">
+                            <span class="font-bold text-slate-500 flex-shrink-0"><i class="fa-solid fa-tags text-sky-600 mr-1"></i>登録スキル:</span>
+                            <div id="profile-skills-tags" class="flex space-x-1">
+                                <span class="bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full font-bold">🛒 買い出し・買い物サポート</span>
+                                <span class="bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full font-bold">💪 体力・力仕事</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 pt-2 border-t text-center">
+                            <div class="bg-slate-50 py-1.5 rounded-xl border border-slate-100">
+                                <span class="block text-[9px] text-slate-500">獲得ポイント</span>
+                                <span class="text-lg font-black text-sky-600" id="student-points">600</span> <span class="text-xs font-bold text-slate-600">pt</span>
+                            </div>
+                            <div class="bg-slate-50 py-1.5 rounded-xl border border-slate-100">
+                                <span class="block text-[9px] text-slate-500">お手伝い完了</span>
+                                <span class="text-lg font-black text-emerald-600" id="student-completed-count">3</span> <span class="text-xs font-bold text-slate-600">回</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <button onclick="openModal('modal-use-points')" class="bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold py-2 rounded-xl transition shadow-sm">
+                                <i class="fa-solid fa-basket-shopping mr-1"></i>使う・寄付
+                            </button>
+                            <button onclick="openModal('modal-badge-info')" class="bg-slate-800 text-white text-[11px] font-bold py-2 rounded-xl hover:bg-slate-700 transition">
+                                <i class="fa-solid fa-id-card mr-1"></i>バッジ確認
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ターゲット③: AIマッチング募集一覧 -->
+                    <div id="tour-target-3" class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-xs text-slate-800 flex items-center">
+                                <i class="fa-solid fa-wand-magic-sparkles text-sky-600 mr-1.5"></i>あなたに合いそうな地域の依頼
+                            </h3>
+                        </div>
+
+                        <div id="student-job-list" class="space-y-3">
+                            <!-- JS動的生成 -->
+                        </div>
+                    </div>
+
+                    <!-- 応募後のチャットへの再 प्रवेश口 -->
+                    <section id="student-chat-entry" class="hidden bg-white rounded-2xl p-4 border border-sky-200 shadow-sm space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <h3 class="font-bold text-xs text-slate-800"><i class="fa-solid fa-comments text-sky-600 mr-1.5"></i>進行中のチャット</h3>
+                                <p id="student-chat-job-title" class="text-[10px] text-slate-500 mt-1"></p>
+                            </div>
+                            <span class="text-[9px] bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full font-bold">マッチング成立</span>
+                        </div>
+                        <button type="button" onclick="openModal('modal-chat')" class="w-full bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold py-2.5 rounded-xl transition">
+                            <i class="fa-solid fa-message mr-1.5"></i>チャットを開く
+                        </button>
+                    </section>
+                </div>
+
+                <!-- 画面②：月表示カレンダー -->
+                <div id="page-student-calendar" class="space-y-4 hidden">
+                    <section id="tour-target-2" class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200 space-y-4">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-base flex items-center gap-2"><i class="fa-regular fa-calendar-days text-sky-600"></i>活動カレンダー</h3>
+                                <p class="text-xs text-slate-500 mt-1">空いている日と、参加予定の日をひと目で確認できます。</p>
+                            </div>
+                            <button type="button" onclick="openModal('modal-add-schedule')" class="bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold px-3 py-2 rounded-xl shadow-sm"><i class="fa-solid fa-plus mr-1"></i>空き時間を登録</button>
+                        </div>
+                        <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-600" aria-label="カレンダーの凡例">
+                            <span class="inline-flex items-center gap-1.5"><i class="calendar-dot available"></i>空き時間</span>
+                            <span class="inline-flex items-center gap-1.5"><i class="calendar-dot confirmed"></i>参加予定</span>
+                            <span class="inline-flex items-center gap-1.5"><i class="calendar-dot other"></i>その他の予定</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-100 border border-sky-500"></span>今日</span>
+                        </div>
+                        <div class="border border-slate-200 rounded-2xl p-3 md:p-4">
+                            <div class="calendar-toolbar flex items-center justify-between mb-3">
+                                <button type="button" onclick="changeCalendarMonth(-1)" aria-label="前の月" class="rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700"><i class="fa-solid fa-chevron-left"></i></button>
+                                <div class="text-center"><div id="calendar-month-label" class="font-bold text-lg text-slate-800" aria-live="polite">2026年11月</div><button type="button" onclick="goCalendarToday()" class="text-xs text-sky-700 font-bold hover:underline">今月に戻る</button></div>
+                                <button type="button" onclick="changeCalendarMonth(1)" aria-label="次の月" class="rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700"><i class="fa-solid fa-chevron-right"></i></button>
+                            </div>
+                            <div class="calendar-grid" aria-hidden="true">
+                                <div class="calendar-weekday text-rose-600">日</div><div class="calendar-weekday">月</div><div class="calendar-weekday">火</div><div class="calendar-weekday">水</div><div class="calendar-weekday">木</div><div class="calendar-weekday">金</div><div class="calendar-weekday text-sky-700">土</div>
+                            </div>
+                            <div id="calendar-days" class="calendar-grid" role="group" aria-label="日付を選択"></div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <h4 id="calendar-selected-label" class="font-bold text-slate-800">選択した日の予定</h4>
+                            <span id="calendar-selected-count" class="text-xs text-slate-500">0件</span>
+                        </div>
+                        <div id="calendar-event-list" class="space-y-2" aria-live="polite">
+                            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-500 text-center">日付を選ぶと予定が表示されます。</div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- 画面③：探究ポートフォリオ -->
+                <div id="page-student-portfolio" class="space-y-4 hidden">
+                    <!-- 活動実績ダッシュボード（デモ集計） -->
+                    <section id="portfolio-stats" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-chart-column text-sky-600 mr-1.5"></i>活動実績ダッシュボード</h3>
+                                <p class="text-[9px] text-slate-500 mt-1">これまでの活動と成長を数字で振り返ろう</p>
+                            </div>
+                            <div class="flex flex-col items-end gap-1.5 shrink-0">
+                                <span class="text-[9px] bg-sky-50 text-sky-700 border border-sky-100 px-2 py-1 rounded-full font-bold">デモ集計</span>
+                                <button type="button" id="portfolio-pdf-export-button" onclick="exportPortfolioPDF()" class="text-[10px] bg-slate-800 text-white font-bold px-3 py-2 rounded-lg hover:bg-slate-700 transition">
+                                    <i class="fa-solid fa-file-pdf mr-1"></i>PDF出力
+                                </button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            <div class="rounded-xl bg-sky-50 border border-sky-100 p-3 text-center">
+                                <div class="text-[9px] text-slate-500">活動回数</div>
+                                <div class="text-2xl font-black text-sky-700"><span id="stats-activity-count">3</span><span class="text-xs ml-1">回</span></div>
+                            </div>
+                            <div class="rounded-xl bg-emerald-50 border border-emerald-100 p-3 text-center">
+                                <div class="text-[9px] text-slate-500">累計活動時間</div>
+                                <div class="text-2xl font-black text-emerald-700"><span id="stats-activity-hours">4.5</span><span class="text-xs ml-1">時間</span></div>
+                            </div>
+                            <div class="rounded-xl bg-amber-50 border border-amber-100 p-3 text-center">
+                                <div class="text-[9px] text-slate-500">累計獲得ポイント</div>
+                                <div class="text-2xl font-black text-amber-700"><span id="stats-earned-points">600</span><span class="text-xs ml-1">pt</span></div>
+                            </div>
+                            <div class="rounded-xl bg-violet-50 border border-violet-100 p-3 text-center">
+                                <div class="text-[9px] text-slate-500">承認済み記録</div>
+                                <div class="text-2xl font-black text-violet-700"><span id="stats-approved-count">1</span><span class="text-xs ml-1">件</span></div>
+                            </div>
+                        </div>
+                        <div class="rounded-xl border border-slate-100 p-3 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h4 class="font-bold text-xs text-slate-800">活動分野ごとの実績</h4>
+                                <span class="text-[9px] text-slate-400">参加回数</span>
+                            </div>
+                            <div class="space-y-2" aria-label="活動分野ごとの参加回数">
+                                <div>
+                                    <div class="flex justify-between text-[10px] mb-1"><span class="text-slate-600">買い物支援</span><strong id="stats-shopping-label">1回</strong></div>
+                                    <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="stats-shopping-bar" class="h-full bg-sky-500 rounded-full" style="width:33.3%"></div></div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-[10px] mb-1"><span class="text-slate-600">地域清掃</span><strong id="stats-cleaning-label">1回</strong></div>
+                                    <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="stats-cleaning-bar" class="h-full bg-emerald-500 rounded-full" style="width:33.3%"></div></div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-[10px] mb-1"><span class="text-slate-600">地域イベント</span><strong id="stats-event-label">1回</strong></div>
+                                    <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="stats-event-bar" class="h-full bg-amber-500 rounded-full" style="width:33.3%"></div></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="rounded-xl border border-sky-100 bg-sky-50 px-3 py-2">
+                                <div class="text-[9px] text-slate-500">現在使えるポイント</div>
+                                <div class="font-black text-sky-700"><span id="stats-current-points">600</span> pt</div>
+                            </div>
+                            <div class="rounded-xl border border-rose-100 bg-rose-50 px-3 py-2">
+                                <div class="text-[9px] text-slate-500">累計利用ポイント</div>
+                                <div class="font-black text-rose-700"><span id="stats-used-points">0</span> pt</div>
+                            </div>
+                        </div>
+                        <p class="text-[9px] text-slate-500">※「累計獲得ポイント」はこれまでに獲得した合計なので、ポイントを使っても減りません。使った分は「累計利用ポイント」に加算され、「現在使えるポイント」が減ります。</p>
+                        <p class="text-[9px] text-slate-400 leading-relaxed">※数値はデモ用のサンプルです。累計活動時間と分野別回数は仮の集計値で、実運用では活動日時・時間・分野を記録して集計します。</p>
+                    </section>
+                    <!-- ターゲット④: デモ地域公式 探究ポートフォリオ -->
+                    <div id="tour-target-4" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                        <div class="border-b pb-2">
+                            <h3 class="font-bold text-slate-800 text-xs flex items-center">
+                                <i class="fa-solid fa-award text-amber-500 mr-1.5"></i>探究ポートフォリオ（活動記録）
+                            </h3>
+                            <p class="text-[9px] text-slate-400 mt-0.5">活動ごとの振り返りを記録し、自分の経験や学びを蓄積しましょう</p>
+                        </div>
+
+                        <p id="portfolio-submit-notice" role="status" aria-live="polite" class="hidden"></p>
+                        <!-- 活動1 -->
+                        <div class="bg-slate-50 p-3 rounded-xl space-y-2 border border-slate-200">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <span id="portfolio-status-1" class="text-[9px] bg-amber-100 text-amber-800 border border-amber-200 px-1.5 py-0.5 rounded font-bold">一時保存（編集可）</span>
+                                    <h4 class="font-bold text-xs text-slate-800 mt-1">【買い物支援】お米（5kg）の運搬補助</h4>
+                                </div>
+                                <button onclick="openReflectionModal(1)" class="bg-sky-600 text-white text-[10px] font-bold px-2 py-1 rounded-lg hover:bg-sky-700 transition">
+                                    <i class="fa-solid fa-pen mr-1"></i>編集・送信
+                                </button>
+                            </div>
+                            <div class="text-[10px] text-slate-600 space-y-1 bg-white p-2 rounded border">
+                                <p class="font-bold text-slate-700">気づき・地域課題:</p>
+                                <p id="portfolio-insight-1" class="text-slate-600 italic">「高齢者の方が重い買い物を運ぶ負担を体感した。」</p>
+                                <p class="font-bold text-slate-700 mt-1">自分の成長・学んだ力:</p>
+                                <p id="portfolio-growth-1" class="text-slate-600 italic">「歩幅を合わせた丁寧なコミュニケーション力が身についた。」</p>
+                            </div>
+                            <button id="portfolio-certificate-button" type="button" onclick="openModal('modal-certificate')" class="hidden w-full bg-amber-500 text-white text-[10px] font-bold py-2 rounded-lg hover:bg-amber-600 transition">
+                                <i class="fa-solid fa-award mr-1"></i>認定証を見る（デモ）
+                            </button>
+                        </div>
+
+                        <!-- 活動2 -->
+                        <div class="bg-slate-50 p-3 rounded-xl space-y-2 border border-slate-200">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <span class="text-[9px] bg-emerald-100 text-emerald-800 border border-emerald-200 px-1.5 py-0.5 rounded font-bold">承認済み（デモ）</span>
+                                    <h4 class="font-bold text-xs text-slate-800 mt-1">【地域イベント】中央自治会館 設営サポート</h4>
+                                </div>
+                                <span class="text-[9px] text-slate-400 font-mono">CERT-2026-8801</span>
+                            </div>
+                            <div class="text-[10px] text-slate-600 space-y-1 bg-white p-2 rounded border">
+                                <p class="font-bold text-slate-700">気づき・地域課題:</p>
+                                <p class="text-slate-600">地域コミュニティの高齢化によるイベント運営人手の不足を発見。</p>
+                                <p class="font-bold text-slate-700 mt-1">自分の成長・学んだ力:</p>
+                                <p class="text-slate-600">自主的に周囲の大人と連携してスムーズに作業を進める実行力。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- 【地域市民モード】 -->
+            <section id="mode-citizen" class="hidden space-y-4">
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2"><h3 class="font-bold text-sm text-slate-800"><i class="fa-solid fa-calendar-star text-sky-600 mr-1.5"></i>地域のお知らせ・イベント</h3><p class="text-xs text-slate-600">イベント・お祭り・講座などの公開情報は、上の「登録不要の公開閲覧ゾーン」から誰でも確認できます。依頼の投稿や活動への応募には、登録・対面面談・市の承認が必要です。</p><div class="flex flex-wrap gap-2"><span class="text-[10px] bg-sky-50 text-sky-800 rounded-full px-2 py-1">地域イベント</span><span class="text-[10px] bg-sky-50 text-sky-800 rounded-full px-2 py-1">講座・交流会</span><span class="text-[10px] bg-sky-50 text-sky-800 rounded-full px-2 py-1">ボランティア募集</span></div></div>
                 <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
                     <div class="border-b pb-2 mb-3">
                         <h2 class="font-bold text-sm text-slate-800 flex items-center">
-                            <i class="fa-solid fa-pen-to-square text-sky-600 mr-1.5"></i>お手伝いをお願いする
+                            <i class="fa-solid fa-pen-to-square text-sky-600 mr-1.5"></i>公的・安全なお困りごとを依頼する
                         </h2>
+                        <p class="text-[10px] text-slate-400 mt-0.5">スーパーでの買い物補助や、公園・自治会館での団体作業を募集できます</p>
                     </div>
 
                     <form id="form-create-job" onsubmit="handleCreateJob(event)" class="space-y-3 text-xs">
                         <div>
                             <label class="block font-bold text-slate-700 mb-1">困りごとのタイトル</label>
-                            <input type="text" id="job-title" required placeholder="例: お米やお重い調味料の買い物補助" class="w-full p-2 border border-slate-300 rounded-lg outline-none">
+                            <input type="text" id="job-title" required placeholder="例: 〇〇スーパーでの重いお米の買い物補助" class="w-full p-2 border border-slate-300 rounded-lg outline-none">
                         </div>
 
                         <div class="grid grid-cols-2 gap-2">
                             <div>
                                 <label class="block font-bold text-slate-700 mb-1">カテゴリ</label>
                                 <select id="job-category" class="w-full p-2 border border-slate-300 rounded-lg bg-white outline-none">
-                                    <option value="買い物支援">🛒 買い物支援</option>
-                                    <option value="地域イベント">🎪 地域イベント</option>
+                                    <option value="買い物支援">🛒 買い物支援（店舗集合）</option>
+                                    <option value="地域清掃">🧹 公園・地域ボランティア清掃</option>
+                                    <option value="イベント設営">🎪 公民館・自治会イベント設営</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block font-bold text-slate-700 mb-1">希望日時・場所</label>
-                                <input type="text" id="job-location" required placeholder="明日 15:00" class="w-full p-2 border border-slate-300 rounded-lg outline-none">
+                                <label class="block font-bold text-slate-700 mb-1">必要なスキル要望</label>
+                                <select id="job-skill-req" class="w-full p-2 border border-slate-300 rounded-lg bg-white outline-none">
+                                    <option value="💪 体力・力仕事">💪 体力・力仕事</option>
+                                    <option value="🛒 買い出し・買い物サポート">🛒 買い出しサポート</option>
+                                    <option value="🎪 イベント設営・補助">🎪 イベント設営・補助</option>
+                                    <option value="📱 スマホ・ITサポート">📱 スマホ・ITサポート</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="block font-bold text-slate-700 mb-1">希望日時・集合場所</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label for="job-date" class="block text-slate-600 mb-1">活動日</label>
+                                    <input type="date" id="job-date" required class="w-full min-w-0 p-2 border border-slate-300 rounded-lg bg-white outline-none">
+                                </div>
+                                <div>
+                                    <label for="job-time" class="block text-slate-600 mb-1">開始時間</label>
+                                    <input type="time" id="job-time" required class="w-full min-w-0 p-2 border border-slate-300 rounded-lg bg-white outline-none">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="job-location" class="block text-slate-600 mb-1">集合場所（公共の場所）</label>
+                                <input type="text" id="job-location" required placeholder="例：〇〇スーパー正面入口" class="w-full p-2 border border-slate-300 rounded-lg outline-none">
                             </div>
                         </div>
 
                         <div>
                             <div class="flex justify-between items-center mb-1">
-                                <label class="block font-bold text-slate-700">詳しいお手伝いの内容</label>
+                                <label class="block font-bold text-slate-700">詳しい内容（安全のため屋外限定）</label>
                                 <button type="button" onclick="simulateVoiceInput()" class="text-[10px] text-sky-600 font-bold flex items-center">
                                     <i class="fa-solid fa-microphone mr-1"></i>音声入力(デモ)
                                 </button>
                             </div>
-                            <textarea id="job-desc" rows="2" required placeholder="具体的にお手伝いしてほしい内容をご記入ください。" class="w-full p-2 border border-slate-300 rounded-lg outline-none"></textarea>
+                            <textarea id="job-desc" rows="2" required placeholder="具体的なお手伝い内容をご記入ください。" class="w-full p-2 border border-slate-300 rounded-lg outline-none"></textarea>
                         </div>
 
                         <div class="bg-sky-50 p-2.5 rounded-xl border border-sky-100 flex items-center justify-between text-[11px] text-sky-900">
                             <span><i class="fa-solid fa-coins text-amber-500 mr-1"></i>高校生へのお礼</span>
-                            <span class="font-bold">100円 (補填で生徒に200pt)</span>
+                            <span class="font-bold">謝礼・ポイント制度は検討中（表示例）</span>
                         </div>
 
                         <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-sm">
-                            投稿して募集する
+                            投稿して審査・募集する
                         </button>
                     </form>
                 </div>
@@ -306,13 +752,13 @@
                         <i class="fa-solid fa-clock-rotate-left text-sky-600 mr-1.5"></i>投稿したお手伝い一覧
                     </h3>
                     <div id="citizen-job-list" class="space-y-2">
-                        <!-- JSで動的描画 -->
+                        <!-- JS動的描画 -->
                     </div>
                 </div>
             </section>
 
-            <!-- 市・運営者モード -->
-            <section id="mode-admin" class="hidden space-y-4 fade-in">
+            <!-- 【自治体管理モード】 -->
+            <section id="mode-admin" class="hidden space-y-4">
                 <div class="grid grid-cols-2 gap-2">
                     <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
                         <span class="text-[9px] text-slate-500 block">今月マッチング</span>
@@ -327,46 +773,270 @@
                 <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
                     <div class="flex justify-between items-center border-b pb-2">
                         <h3 class="font-bold text-slate-800 text-xs flex items-center">
-                            <i class="fa-solid fa-clipboard-check text-sky-600 mr-1.5"></i>事前審査キュー
+                            <i class="fa-solid fa-clipboard-check text-sky-600 mr-1.5"></i>探究ポートフォリオ 審査承認キュー
                         </h3>
-                        <span class="bg-amber-100 text-amber-800 text-[9px] px-2 py-0.5 rounded-full font-bold">1件 保留</span>
+                        <span id="admin-pending-count" class="bg-amber-100 text-amber-800 text-[9px] px-2 py-0.5 rounded-full font-bold">1件 承認待ち</span>
                     </div>
 
-                    <div id="admin-queue-list" class="space-y-2">
-                        <div class="bg-slate-50 p-3 rounded-xl border space-y-2">
+                    <div class="space-y-2 text-xs">
+                        <div id="admin-portfolio-queue-card" class="bg-slate-50 p-3 rounded-xl border space-y-2">
                             <div>
-                                <span class="bg-sky-100 text-sky-800 text-[9px] px-1.5 py-0.5 rounded font-bold">買い物支援</span>
-                                <h4 class="font-bold text-xs text-slate-800 mt-1">お米（5kg）の運搬支援</h4>
-                                <p class="text-[10px] text-slate-500">依頼者: 新井 和子 / 屋外集合</p>
+                                <span class="bg-sky-100 text-sky-800 text-[9px] px-1.5 py-0.5 rounded font-bold">静岡雙葉高校 1年</span>
+                                <h4 class="font-bold text-xs text-slate-800 mt-1">買い物補助および重い荷物の運搬支援</h4>
+                                <p id="admin-portfolio-queue-status" class="text-[10px] text-slate-500">生徒提出の振り返り内容を確認中</p>
                             </div>
-                            <button onclick="alert('案件を承認し公認掲載しました。')" class="w-full bg-emerald-600 text-white text-[10px] font-bold py-1.5 rounded-lg hover:bg-emerald-700 transition">
-                                承認して公開
+                            <button id="admin-approve-portfolio-button" type="button" class="w-full bg-emerald-600 text-white text-[10px] font-bold py-1.5 rounded-lg hover:bg-emerald-700 transition">
+                                承認する（デモ）
                             </button>
                         </div>
                     </div>
                 </div>
+
+                <!-- 複数市の地域別管理・共通システム -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="font-bold text-sm text-slate-800"><i class="fa-solid fa-city text-sky-600 mr-1.5"></i>自治体別 管理ダッシュボード</h3>
+                        <span class="text-[10px] bg-emerald-100 text-emerald-800 rounded-full px-2 py-1 font-bold">共通システム・デモ</span>
+                    </div>
+                    <p class="text-xs text-slate-600">各市が自分の地域の依頼・利用者・活動を管理し、共通システムで連携する想定です。</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="text-xs font-bold text-slate-600">管理する自治体
+                            <select id="admin-city-select" class="w-full mt-1 border rounded-lg p-2" onchange="changeAdminCity()">
+                                <option value="御前崎市">御前崎市（デモ）</option><option value="掛川市">掛川市（デモ）</option><option value="菊川市">菊川市（デモ）</option>
+                            </select>
+                        </label>
+                        <label class="text-xs font-bold text-slate-600">管理権限
+                            <select id="admin-permission" class="w-full mt-1 border rounded-lg p-2" onchange="updateAdminPermission()">
+                                <option value="地域管理者">地域管理者</option><option value="審査担当">依頼審査担当</option><option value="閲覧担当">閲覧のみ</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div id="admin-city-status" class="rounded-xl bg-sky-50 border border-sky-100 p-3 text-xs text-sky-900" aria-live="polite">御前崎市の管理画面を表示中。自治体ごとの権限分離は本番システムで実装する想定です。</div>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-slate-50 rounded-lg p-2"><strong class="block text-lg">4</strong><span class="text-[10px] text-slate-500">審査待ち依頼</span></div>
+                        <div class="bg-slate-50 rounded-lg p-2"><strong class="block text-lg">12</strong><span class="text-[10px] text-slate-500">承認済み利用者</span></div>
+                        <div class="bg-slate-50 rounded-lg p-2"><strong class="block text-lg">8</strong><span class="text-[10px] text-slate-500">活動予定</span></div>
+                    </div>
+                </div>
+
+                <!-- 不適切募集の審査 -->
+                <div class="bg-white rounded-2xl p-4 border border-amber-200 shadow-sm space-y-3">
+                    <h3 class="font-bold text-sm text-slate-800"><i class="fa-solid fa-shield-halved text-amber-600 mr-1.5"></i>依頼・募集内容の安全審査</h3>
+                    <p class="text-xs text-slate-600">危険な作業、不明確な仕事内容、不適切な募集、登録情報に不備がある依頼は、承認前に確認します。</p>
+                    <div class="rounded-xl border border-amber-100 bg-amber-50 p-3 space-y-2" id="admin-safety-request">
+                        <div class="flex justify-between gap-2"><strong class="text-xs">イベント設営サポート（審査例）</strong><span class="text-[10px] text-amber-800 font-bold">確認待ち</span></div>
+                        <p class="text-xs text-slate-600">作業場所・内容・担当者・必要な安全配慮の確認が必要です。</p>
+                        <div class="flex gap-2"><button type="button" onclick="reviewSafetyRequest('approved')" class="flex-1 bg-emerald-600 text-white rounded-lg text-xs font-bold py-2">内容を確認して承認</button><button type="button" onclick="reviewSafetyRequest('rejected')" class="flex-1 bg-rose-600 text-white rounded-lg text-xs font-bold py-2">差し戻し</button></div>
+                        <p id="admin-safety-result" class="text-xs text-slate-600" aria-live="polite">※サンプル依頼です。実際の募集審査ではありません。</p>
+                    </div>
+                    <div class="text-xs text-slate-600 space-y-1"><p>審査時の確認項目：</p><ul class="list-disc pl-5"><li>活動内容・場所・時間が具体的か</li><li>危険作業や禁止事項に該当しないか</li><li>募集者・団体の確認ができているか</li><li>高校生に過度な負担や不利益がないか</li></ul></div>
+                </div>
+
+                <!-- 本人確認・個人情報方針 -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2">
+                    <h3 class="font-bold text-sm text-slate-800"><i class="fa-solid fa-user-shield text-sky-600 mr-1.5"></i>対面確認・個人情報の管理方針</h3>
+                    <p class="text-xs text-slate-600">利用開始前に、市役所や地域イベント等の指定会場で対面説明・本人確認を行う想定です。承認情報は連携市で確認できるようにします。</p>
+                    <div class="rounded-lg bg-emerald-50 border border-emerald-100 p-3 text-xs text-emerald-900"><strong>設計方針：</strong>個人情報は自治体が管理し、アプリ開発側は原則として保有しない構成を目指します。実現には自治体側の認証基盤・権限設定・委託契約・監査等の設計が必要です。</div>
+                    <div class="grid grid-cols-2 gap-2"><div class="bg-slate-50 rounded-lg p-2"><span class="text-[10px] text-slate-500 block">面談・本人確認</span><strong class="text-xs">市の指定会場</strong></div><div class="bg-slate-50 rounded-lg p-2"><span class="text-[10px] text-slate-500 block">高校生の活動時</span><strong class="text-xs">固有ID付き腕章</strong></div></div>
+                </div>
+
+                <!-- 広報誌との連携 -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2">
+                    <h3 class="font-bold text-sm text-slate-800"><i class="fa-solid fa-newspaper text-sky-600 mr-1.5"></i>広報誌からミッカリへ</h3>
+                    <div class="flex gap-3 items-center"><div class="w-16 h-20 bg-slate-100 border rounded-lg flex flex-col items-center justify-center text-slate-500 flex-shrink-0"><i class="fa-solid fa-qrcode text-2xl"></i><span class="text-[9px] mt-1">QRコード例</span></div><div class="text-xs text-slate-600"><strong class="text-slate-800">広報誌は入口として継続。</strong><br>募集の詳細・応募・活動状況の確認はアプリへ案内します。紙の広報誌をなくすのではなく、掲載内容や担当者の事務作業を見直し、コスト削減効果を検証します。</div></div>
+                </div>
+
+                <!-- 費用・予算 -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2">
+                    <h3 class="font-bold text-sm text-slate-800"><i class="fa-solid fa-calculator text-sky-600 mr-1.5"></i>予算・システム費用（調査項目）</h3>
+                    <div class="grid grid-cols-2 gap-2 text-xs"><div class="bg-slate-50 rounded-lg p-2">初期開発・導入費</div><div class="bg-slate-50 rounded-lg p-2">Webサービス月額費</div><div class="bg-slate-50 rounded-lg p-2">保守・セキュリティ費</div><div class="bg-slate-50 rounded-lg p-2">自治体担当者の人件費</div><div class="bg-slate-50 rounded-lg p-2">ポイント原資</div><div class="bg-slate-50 rounded-lg p-2">広報・周知費</div></div>
+                    <p class="text-[11px] text-slate-500">金額は未確定です。利用者数・連携市数・必要なセキュリティ水準を定めてから見積もります。</p>
+                </div>
             </section>
 
         </main>
+
+        <!-- ================= 5. 下部固定 ナビゲーションバー ================= -->
+        <footer class="bg-white border-t border-slate-200 sticky bottom-0 z-30 flex-shrink-0">
+            <div class="flex justify-around items-center py-2 text-center text-[10px]">
+                <button onclick="switchTab('home')" id="nav-home" class="nav-active flex flex-col items-center flex-1">
+                    <i class="fa-solid fa-house text-base mb-0.5"></i>
+                    <span>ホーム</span>
+                </button>
+                <button onclick="switchTab('calendar')" id="nav-calendar" class="text-slate-400 hover:text-slate-600 flex flex-col items-center flex-1">
+                    <i class="fa-regular fa-calendar-days text-base mb-0.5"></i>
+                    <span>カレンダー</span>
+                </button>
+                <button onclick="switchTab('portfolio')" id="nav-portfolio" class="text-slate-400 hover:text-slate-600 flex flex-col items-center flex-1">
+                    <i class="fa-solid fa-award text-base mb-0.5"></i>
+                    <span>ポートフォリオ</span>
+                </button>
+                <button onclick="openModal('modal-auth')" class="text-slate-400 hover:text-slate-600 flex flex-col items-center flex-1">
+                    <i class="fa-solid fa-user text-base mb-0.5"></i>
+                    <span>マイページ</span>
+                </button>
+            </div>
+        </footer>
     </div>
 
-    <!-- モーダル類（絶対配置でスマホフレーム内に収まる仕様） -->
+    <!-- モーダル類 -->
+
+    <!-- モーダル: 役割別 新規登録/ログイン -->
+    <div id="modal-auth" class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-4 shadow-xl space-y-3 fade-in-up my-auto">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="font-bold text-slate-800 text-sm">ログイン / アカウント登録</h3>
+                <button type="button" onclick="closeModal('modal-auth')" class="text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs">
+                <button type="button" id="auth-tab-register" onclick="setAuthMode('register')" class="rounded-lg bg-sky-600 text-white font-bold py-2">新規登録</button>
+                <button type="button" id="auth-tab-login" onclick="setAuthMode('login')" class="rounded-lg bg-slate-100 text-slate-600 font-bold py-2">ログイン</button>
+            </div>
+            <form id="auth-form" novalidate onsubmit="handleAuthSubmit(event)" class="space-y-2.5 text-xs">
+                <div id="auth-credentials" class="space-y-2">
+                    <div>
+                        <label for="auth-email" class="block font-bold text-slate-700 mb-1">メールアドレス（デモ用）</label>
+                        <input type="email" id="auth-email" autocomplete="email" required placeholder="sample@example.com" class="w-full p-2 border rounded-lg outline-none focus:ring-2 focus:ring-sky-300">
+                    </div>
+                    <div>
+                        <label for="auth-password" class="block font-bold text-slate-700 mb-1">パスワード（デモ用・6文字以上）</label>
+                        <input type="password" id="auth-password" autocomplete="current-password" minlength="6" required placeholder="6文字以上" class="w-full p-2 border rounded-lg outline-none focus:ring-2 focus:ring-sky-300">
+                    </div>
+                </div>
+                <p id="auth-message" class="hidden rounded-lg p-2 text-xs" role="status" aria-live="polite"></p>
+                <div id="auth-profile-fields">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">属性（役割）</label>
+                    <select id="reg-role" onchange="toggleRoleFields()" class="w-full p-2 border rounded-lg bg-white outline-none font-bold text-sky-700">
+                        <option value="student" selected>高校生（学生）</option>
+                        <option value="citizen">地域住民（シニア・団体）</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">姓</label>
+                        <input type="text" id="reg-last-name" required placeholder="静岡" class="w-full p-1.5 border rounded-lg outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">名</label>
+                        <input type="text" id="reg-first-name" required placeholder="花子" class="w-full p-1.5 border rounded-lg outline-none">
+                    </div>
+                </div>
+
+                <!-- 学生用入力項目 -->
+                <div id="role-field-student" class="space-y-2 bg-sky-50 p-2.5 rounded-lg border border-sky-100">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div><label class="block font-bold text-slate-700 mb-1">住んでいる市</label><select id="reg-home-city" class="w-full p-1.5 border rounded-lg bg-white"><option>御前崎市</option><option>掛川市</option><option>菊川市</option><option>その他（連携予定）</option></select></div>
+                        <div><label class="block font-bold text-slate-700 mb-1">通学している市</label><select id="reg-school-city" class="w-full p-1.5 border rounded-lg bg-white"><option>御前崎市</option><option>掛川市</option><option>菊川市</option><option>その他（連携予定）</option></select></div>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">学校名</label>
+                        <input type="text" id="reg-school" placeholder="例: 静岡雙葉高校" class="w-full p-1.5 border rounded-lg bg-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">学年</label>
+                        <select id="reg-grade" class="w-full p-1.5 border rounded-lg bg-white outline-none">
+                            <option value="1年">1年</option>
+                            <option value="2年">2年</option>
+                            <option value="3年">3年</option>
+                        </select>
+                    </div>
+                    <div class="space-y-2">
+                        <div>
+                            <label for="reg-skills-can" class="block font-bold text-slate-700 mb-1">今できること・経験したこと</label>
+                            <textarea id="reg-skills-can" rows="3" placeholder="例：地域のお祭りで受付をしたことがあります。初対面の人とも落ち着いて話せます。" class="w-full p-2 border border-slate-300 rounded-lg bg-white outline-none text-xs"></textarea>
+                        </div>
+                        <div>
+                            <label for="reg-skills-want" class="block font-bold text-slate-700 mb-1">やってみたいこと・興味があること</label>
+                            <textarea id="reg-skills-want" rows="3" placeholder="例：高齢者の方のスマホ操作を手伝ってみたいです。地域イベントにも参加したいです。" class="w-full p-2 border border-slate-300 rounded-lg bg-white outline-none text-xs"></textarea>
+                        </div>
+                        <button type="button" onclick="analyzeRegistrationSkills()" class="w-full bg-violet-600 hover:bg-violet-700 text-white font-bold py-2 rounded-lg text-xs"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>AIスキル分析（デモ）</button>
+                        <div id="skill-analysis-result" class="hidden bg-violet-50 border border-violet-200 rounded-lg p-2 text-xs" aria-live="polite"></div>
+                        <p class="text-[10px] text-slate-500">分析候補を本人が確認・修正してから登録します。「やってみたい」は、経験・対応可能なスキルとは区別されます。</p>
+                    </div>
+                </div>
+
+                <!-- 地域住民用入力項目 -->
+                <div id="role-field-citizen" class="space-y-2 bg-emerald-50 p-2.5 rounded-lg border border-emerald-100 hidden">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">お住まいの地域（町名等）</label>
+                        <input type="text" id="reg-area" placeholder="例: 葵区 呉服町" class="w-full p-1.5 border rounded-lg bg-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">主なご利用目的</label>
+                        <select id="reg-purpose" class="w-full p-1.5 border rounded-lg bg-white outline-none">
+                            <option value="日常の買い物支援">🛒 日常の買い物支援</option>
+                            <option value="自治会・公園清掃ボランティア">🧹 自治会・公園清掃ボランティア</option>
+                            <option value="地域イベントの設営補助">🎪 地域イベントの設営補助</option>
+                        </select>
+                    </div>
+                </div>
+
+                </div>
+                <div id="in-person-verification-note" class="rounded-lg bg-amber-50 border border-amber-200 p-2 text-[11px] text-amber-900"><strong>利用開始まで：</strong>登録申請後、市役所または地域イベント等の指定会場で対面説明・本人確認を受け、市の承認後に活動へ参加する想定です。このデモでは面談・本人確認は実施できません。</div>
+                <button id="auth-submit" type="button" onclick="handleAuthButtonClick()" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-lg text-xs transition shadow-sm">
+                    アカウントを作成
+                </button>
+                <p class="text-[10px] leading-relaxed text-slate-500">※これは画面確認用のデモ認証です。実際のアカウント作成・サーバー保存は行いません。実在するメールアドレスやパスワードは入力しないでください。</p>
+            </form>
+        </div>
+    </div>
+
+    <!-- モーダル: 探究振り返り編集・審査送信 -->
+    <div id="modal-reflection-edit" class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-4 shadow-xl space-y-3 fade-in-up">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="font-bold text-slate-800 text-xs flex items-center">
+                    <i class="fa-solid fa-pen-to-square text-sky-600 mr-1.5"></i>活動振り返り・自己分析
+                </h3>
+                <button type="button" onclick="closeModal('modal-reflection-edit')" class="text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleReflectionSubmit(event)" class="space-y-2.5 text-xs" novalidate>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">1. 活動での気づき・地域課題</label>
+                    <textarea id="edit-insight" rows="3" required placeholder="例: 高齢者の方が重い買い物を運ぶ負担を体感した。" class="w-full p-2 border border-slate-300 rounded-lg outline-none"></textarea>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">2. 自分の成長・身についた力</label>
+                    <textarea id="edit-growth" rows="3" required placeholder="例: 歩幅を合わせた丁寧なコミュニケーション力が身についた。" class="w-full p-2 border border-slate-300 rounded-lg outline-none"></textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button type="button" onclick="saveReflectionDraft()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2 rounded-xl text-xs transition">
+                        一時保存（編集可）
+                    </button>
+                    <button id="reflection-submit-button" type="button" class="bg-sky-600 hover:bg-sky-700 text-white font-bold py-2 rounded-xl text-xs transition shadow-sm">
+                        送信して審査
+                    </button>
+                </div>
+                <p id="reflection-submit-feedback" role="status" aria-live="polite" class="hidden text-[10px] rounded-lg p-2"></p>
+            </form>
+        </div>
+    </div>
 
     <!-- モーダル: 空き時間追加 -->
     <div id="modal-add-schedule" class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-xs w-full p-4 shadow-xl space-y-3 fade-in">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-4 shadow-xl space-y-3 fade-in-up">
             <div class="flex justify-between items-center border-b pb-2">
                 <h3 class="font-bold text-slate-800 text-xs flex items-center">
-                    <i class="fa-regular fa-calendar-plus text-sky-600 mr-1.5"></i>空き時間を追加
+                    <i class="fa-regular fa-calendar-plus text-sky-600 mr-1.5"></i>対応可能な空き日時を追加
                 </h3>
-                <button onclick="closeModal('modal-add-schedule')" class="text-slate-400 hover:text-slate-600">
+                <button type="button" onclick="closeModal('modal-add-schedule')" class="text-slate-400 hover:text-slate-600">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
             <form onsubmit="handleAddScheduleSubmit(event)" class="space-y-2.5 text-xs">
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">日付</label>
+                    <label class="block font-bold text-slate-700 mb-1">対応可能な日付</label>
                     <input type="date" id="sched-date" required class="w-full p-2 border rounded-lg outline-none">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
@@ -387,66 +1057,73 @@
         </div>
     </div>
 
-    <!-- モーダル: ログイン/新規登録 -->
-    <div id="modal-auth" class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-xs w-full p-4 shadow-xl space-y-3 fade-in my-auto">
+    <!-- モーダル: カレンダー予定の詳細 -->
+    <div id="modal-calendar-event" class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm hidden z-[60] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-xl space-y-3 fade-in-up">
             <div class="flex justify-between items-center border-b pb-2">
-                <h3 class="font-bold text-slate-800 text-sm">ログイン / アカウント登録</h3>
-                <button onclick="closeModal('modal-auth')" class="text-slate-400 hover:text-slate-600">
+                <h3 class="font-bold text-slate-800 text-sm">活動予定の詳細</h3>
+                <button type="button" onclick="closeModal('modal-calendar-event')" class="text-slate-400 hover:text-slate-600" aria-label="閉じる"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <h4 id="calendar-detail-title" class="font-bold text-slate-800 text-sm"></h4>
+            <div class="space-y-2 text-xs text-slate-700">
+                <p><i class="fa-regular fa-calendar text-sky-600 w-5"></i><span id="calendar-detail-date"></span></p>
+                <p><i class="fa-regular fa-clock text-sky-600 w-5"></i><span id="calendar-detail-time"></span></p>
+                <p><i class="fa-solid fa-location-dot text-sky-600 w-5"></i><span id="calendar-detail-location"></span></p>
+                <p><i class="fa-regular fa-user text-sky-600 w-5"></i>依頼者：<span id="calendar-detail-requester"></span></p>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-3">
+                <p class="text-[10px] font-bold text-slate-500 mb-1">依頼内容</p>
+                <p id="calendar-detail-description" class="text-xs text-slate-700 whitespace-pre-wrap"></p>
+            </div>
+            <button type="button" onclick="closeModal('modal-calendar-event')" class="w-full bg-sky-600 text-white font-bold text-xs py-2.5 rounded-xl">閉じる</button>
+        </div>
+    </div>
+
+    <!-- モーダル: チャット -->
+    <div id="modal-chat" class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-4 shadow-xl space-y-3 fade-in-up flex flex-col h-[480px]">
+            <div class="flex justify-between items-center border-b pb-2 flex-shrink-0">
+                <div class="flex items-center space-x-2">
+                    <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse"></span>
+                    <h3 class="font-bold text-slate-800 text-xs">新井 和子 様とのチャット</h3>
+                </div>
+                <button type="button" onclick="closeModal('modal-chat')" class="text-slate-400 hover:text-slate-600">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <form onsubmit="handleAuthSubmit(event)" class="space-y-2.5 text-xs">
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="block font-bold text-slate-700 mb-1">姓</label>
-                        <input type="text" id="reg-last-name" required placeholder="静岡" value="" class="w-full p-1.5 border rounded-lg outline-none">
-                    </div>
-                    <div>
-                        <label class="block font-bold text-slate-700 mb-1">名</label>
-                        <input type="text" id="reg-first-name" required placeholder="花子" value="" class="w-full p-1.5 border rounded-lg outline-none">
-                    </div>
-                </div>
+            <div class="bg-amber-50 p-2 rounded-lg border border-amber-200 text-[10px] text-amber-900 flex-shrink-0">
+                <i class="fa-solid fa-shield-halved text-amber-600 mr-1"></i>
+                個人宅への立入り・車への同乗は禁止です。待ち合わせはスーパー入口等の明るい屋外で行ってください。
+            </div>
 
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">属性（役割）</label>
-                    <select id="reg-role" onchange="toggleRoleFields()" class="w-full p-1.5 border rounded-lg bg-white outline-none">
-                        <option value="student" selected>高校生（学生）</option>
-                        <option value="citizen">地域住民（シニア等）</option>
-                    </select>
+            <div id="chat-messages" class="flex-grow overflow-y-auto space-y-2.5 text-xs p-1">
+                <div class="text-center text-[10px] text-slate-400 my-1">10月24日 10:00 マッチング成立</div>
+                <div class="bg-slate-100 p-2.5 rounded-2xl rounded-tl-none max-w-[85%] text-slate-800 self-start shadow-sm">
+                    初めまして！お手伝いに手を挙げてくれてありがとうございます。当日は11時にスーパー前のベンチでお待ちしておりますね。
                 </div>
-
-                <div id="role-field-student" class="space-y-2 bg-sky-50 p-2.5 rounded-lg border border-sky-100">
-                    <div>
-                        <label class="block font-bold text-slate-700 mb-1">学校名</label>
-                        <input type="text" id="reg-school" required placeholder="例: 静岡雙葉高校" value="" class="w-full p-1.5 border rounded-lg bg-white outline-none">
-                    </div>
-                    <div>
-                        <label class="block font-bold text-slate-700 mb-1">学年</label>
-                        <select id="reg-grade" class="w-full p-1.5 border rounded-lg bg-white outline-none">
-                            <option value="1年">1年</option>
-                            <option value="2年">2年</option>
-                            <option value="3年">3年</option>
-                        </select>
-                    </div>
+                <div class="bg-sky-600 text-white p-2.5 rounded-2xl rounded-tr-none max-w-[85%] ml-auto self-end shadow-sm">
+                    新井様、よろしくお願いします！水色のバッジを胸に着用して伺います！
                 </div>
+            </div>
 
-                <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2 rounded-lg text-xs transition shadow-sm">
-                    登録してログイン
+            <form onsubmit="handleSendChat(event)" class="flex space-x-1.5 border-t pt-2 flex-shrink-0">
+                <input type="text" id="chat-input" placeholder="メッセージを入力..." class="flex-grow text-xs p-2 border border-slate-300 rounded-xl outline-none">
+                <button type="button" onclick="handleSendChatButtonClick()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs px-3 rounded-xl transition font-bold flex-shrink-0" aria-label="メッセージを送信">
+                    <i class="fa-solid fa-paper-plane"></i>
                 </button>
             </form>
         </div>
     </div>
 
-    <!-- モーダル: ポイント利用・寄付 -->
+    <!-- モーダル: ポイント利用 -->
     <div id="modal-use-points" class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-xs w-full p-4 shadow-xl space-y-3 fade-in">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-4 shadow-xl space-y-3 fade-in-up">
             <div class="flex justify-between items-center border-b pb-2">
                 <h3 class="font-bold text-slate-800 text-xs flex items-center">
                     <i class="fa-solid fa-coins text-amber-500 mr-1.5"></i>ポイントの利用・寄付
                 </h3>
-                <button onclick="closeModal('modal-use-points')" class="text-slate-400 hover:text-slate-600">
+                <button type="button" onclick="closeModal('modal-use-points')" class="text-slate-400 hover:text-slate-600">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -457,83 +1134,26 @@
             </div>
 
             <div class="space-y-2">
-                <button onclick="openPointPayModal()" class="w-full bg-slate-50 hover:bg-slate-100 p-2.5 rounded-xl border flex items-center justify-between text-left transition">
-                    <span class="text-xs font-bold text-slate-800">加盟店でQRコード決済</span>
+                <button type="button" onclick="usePointsDemo(200, '加盟店でのポイント利用')" class="w-full bg-slate-50 hover:bg-slate-100 p-2.5 rounded-xl border flex items-center justify-between text-left transition">
+                    <span class="text-xs font-bold text-slate-800">加盟店で200pt利用（デモ）</span>
                     <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
                 </button>
 
-                <button onclick="openDonationModal()" class="w-full bg-slate-50 hover:bg-slate-100 p-2.5 rounded-xl border flex items-center justify-between text-left transition">
-                    <span class="text-xs font-bold text-slate-800">地域・災害復興へ寄付</span>
+                <button type="button" onclick="usePointsDemo(100, '地域・災害復興基金への寄付')" class="w-full bg-slate-50 hover:bg-slate-100 p-2.5 rounded-xl border flex items-center justify-between text-left transition">
+                    <span class="text-xs font-bold text-slate-800">地域・災害復興へ100pt寄付（デモ）</span>
                     <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
                 </button>
+                <p id="point-use-notice" class="text-[10px] text-slate-500 text-center" aria-live="polite">利用または寄付を選ぶと、デモ残高からポイントが差し引かれます。</p>
             </div>
         </div>
     </div>
 
-    <!-- モーダル: 加盟店用QRコード決済 -->
-    <div id="modal-point-pay" class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-xs w-full p-4 shadow-xl text-center space-y-3 fade-in">
-            <div class="flex justify-between items-center border-b pb-2">
-                <h3 class="font-bold text-slate-800 text-xs">加盟店QRコード決済</h3>
-                <button onclick="closeModal('modal-point-pay')" class="text-slate-400 hover:text-slate-600">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <div class="bg-slate-50 p-3 rounded-xl border space-y-2">
-                <div class="w-32 h-32 bg-white border-2 border-slate-800 rounded-xl p-2 mx-auto flex items-center justify-center relative shadow-inner">
-                    <i class="fa-solid fa-qrcode text-6xl text-slate-800"></i>
-                </div>
-                <span class="text-[10px] text-slate-500 block">お店のレジで提示してください</span>
-            </div>
-
-            <button onclick="simulateStorePay()" class="w-full bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold py-2 rounded-xl transition">
-                お店のQRを読み取る（デモ）
-            </button>
-        </div>
-    </div>
-
-    <!-- モーダル: 寄付（募金）選択画面 -->
-    <div id="modal-donate" class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-xs w-full p-4 shadow-xl space-y-3 fade-in">
-            <div class="flex justify-between items-center border-b pb-2">
-                <h3 class="font-bold text-slate-800 text-xs">ポイント寄付</h3>
-                <button onclick="closeModal('modal-donate')" class="text-slate-400 hover:text-slate-600">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <form onsubmit="handleDonateSubmit(event)" class="space-y-2.5 text-xs">
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">寄付先</label>
-                    <select id="donate-target" class="w-full p-2 border rounded-lg bg-white outline-none">
-                        <option value="〇〇市 災害復興・防災基金">〇〇市 災害復興・防災基金</option>
-                        <option value="地元高校生 探究活動支援基金">地元高校生 探究活動支援基金</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">金額</label>
-                    <select id="donate-amount" class="w-full p-2 border rounded-lg bg-white outline-none">
-                        <option value="100">100 pt</option>
-                        <option value="200" selected>200 pt</option>
-                        <option value="500">500 pt</option>
-                    </select>
-                </div>
-
-                <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 rounded-xl text-xs transition shadow-sm">
-                    寄付を確定する
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <!-- モーダル: マイQRコード -->
+    <!-- モーダル: マイQR -->
     <div id="modal-my-qr" class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-xs w-full p-4 shadow-xl text-center space-y-3 fade-in">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-4 shadow-xl text-center space-y-3 fade-in-up">
             <div class="flex justify-between items-center border-b pb-2">
-                <h3 class="font-bold text-slate-800 text-xs">現地確認用 マイQR</h3>
-                <button onclick="closeModal('modal-my-qr')" class="text-slate-400 hover:text-slate-600">
+                <h3 class="font-bold text-slate-800 text-xs">マイQR（表示デモ）</h3>
+                <button type="button" onclick="closeModal('modal-my-qr')" class="text-slate-400 hover:text-slate-600">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -545,7 +1165,7 @@
                 <span class="text-[10px] font-mono text-slate-500">ID: USER-2026-8802</span>
             </div>
 
-            <button onclick="simulateQrScan()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 rounded-xl transition">
+            <button type="button" onclick="alert('【QRチェックイン成功】現地集合を確認しました。'); closeModal('modal-my-qr');" class="w-full bg-emerald-600 text-white text-xs font-bold py-2 rounded-xl">
                 相手のQRをスキャン（デモ）
             </button>
         </div>
@@ -553,12 +1173,12 @@
 
     <!-- モーダル: 物理バッジ確認 -->
     <div id="modal-badge-info" class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-xs w-full p-4 shadow-xl text-center space-y-2.5 fade-in">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-4 shadow-xl text-center space-y-2.5 fade-in-up">
             <div class="w-12 h-12 bg-sky-600 text-white rounded-full flex items-center justify-center text-xl mx-auto shadow-md">
                 <i class="fa-solid fa-id-badge"></i>
             </div>
             <div>
-                <h3 class="font-bold text-xs text-slate-800">〇〇市公認 お手伝いバッジ</h3>
+                <h3 class="font-bold text-xs text-slate-800">ミッカリ お手伝いバッジ（デモ）</h3>
                 <p class="text-xs font-bold text-sky-600 mt-0.5">
                     <span id="badge-modal-name">未登録</span>（<span id="badge-modal-school">学校未設定</span> <span id="badge-modal-grade"></span>）
                 </p>
@@ -566,42 +1186,228 @@
             <div class="bg-amber-50 p-2 rounded-lg border border-amber-200 text-[10px] text-amber-900 text-left">
                 活動時は、交付された【缶バッジ/ビブス】を胸部に着用してください。
             </div>
-            <button onclick="closeModal('modal-badge-info')" class="w-full bg-slate-800 text-white text-xs font-bold py-1.5 rounded-lg">
+            <button type="button" onclick="closeModal('modal-badge-info')" class="w-full bg-slate-800 text-white text-xs font-bold py-1.5 rounded-lg">
                 閉じる
             </button>
         </div>
     </div>
 
     <!-- JSロジック -->
+    <!-- デモ認定証モーダル -->
+    <div id="modal-certificate" class="hidden fixed inset-0 z-[100] bg-slate-900/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="certificate-title">
+        <div class="bg-white rounded-2xl w-full max-w-sm p-5 shadow-2xl border-4 border-amber-300">
+            <div class="text-center space-y-2">
+                <div class="text-amber-500 text-3xl"><i class="fa-solid fa-award"></i></div>
+                <p class="text-[10px] tracking-[0.2em] font-bold text-amber-700">MIKKARI · DEMO CERTIFICATE</p>
+                <h2 id="certificate-title" class="text-lg font-extrabold text-slate-800">地域活動 認定証</h2>
+                <p class="text-xs text-slate-500">以下の活動記録が運営者によって承認されました。</p>
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-left space-y-2 my-3">
+                    <p class="text-xs font-bold text-slate-800">【買い物支援】お米（5kg）の運搬補助</p>
+                    <div class="border-t border-amber-200 pt-2 text-[10px] text-slate-600">
+                        <p>認定番号：<strong class="font-mono">CERT-2026-8802</strong></p>
+                        <p>認定状態：<strong class="text-emerald-700">承認済み（デモ）</strong></p>
+                        <p>発行元：ミッカリ運営（デモ）</p>
+                    </div>
+                </div>
+                <p class="text-[9px] text-slate-400">※これは画面確認用のデモ認定証です。公的な証明書ではありません。</p>
+                <button type="button" onclick="closeModal('modal-certificate')" class="w-full mt-2 bg-slate-800 text-white text-xs font-bold py-2.5 rounded-lg">閉じる</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         let currentPoints = 600;
+        let currentTourStep = 1;
+
+        const tourSteps = [
+            {
+                tab: 'home',
+                targetId: 'tour-target-1',
+                badge: 'ガイド 1 / 4',
+                targetTitle: 'プロフィール＆得意スキル',
+                title: '1. プロフィールと登録スキル',
+                desc: '学校名や得意なスキルが表示されます。ポイントはお買い物や寄付に使えます！'
+            },
+            {
+                tab: 'calendar',
+                targetId: 'tour-target-2',
+                badge: 'ガイド 2 / 4',
+                targetTitle: '空き日時カレンダー',
+                title: '2. 空き時間カレンダー機能',
+                desc: '空いている日時を「追加」しておくとAIが自動マッチング！'
+            },
+            {
+                tab: 'home',
+                targetId: 'tour-target-3',
+                badge: 'ガイド 3 / 4',
+                targetTitle: 'おすすめの依頼',
+                title: '3. スキル一致のお手伝い応募',
+                desc: 'あなたのスキルに合わせたお困りごと案件が表示されます。「手挙げて応募」で簡単エントリー！'
+            },
+            {
+                tab: 'portfolio',
+                targetId: 'tour-target-4',
+                badge: 'ガイド 4 / 4',
+                targetTitle: '探究ポートフォリオ',
+                title: '4. 探究ポートフォリオ',
+                desc: '活動ごとの学びを記録し、自分の経験を振り返るポートフォリオとして活用できます。'
+            }
+        ];
 
         let jobs = [
             {
                 id: 1,
-                title: "【買い物補助】お米や重い荷物の運搬補助",
+                title: "【買い物支援】お米（5kg）や重い荷物の運搬補助",
                 category: "買い物支援",
-                location: "〇〇市内スーパー前",
-                time: "10月24日(土) 11:00〜",
-                desc: "お米（5kg）や重い調味料を自宅前まで一緒に運んでいただきたいです。",
+                skillReq: "🛒 買い出し・買い物サポート",
+                location: "デモ地域内スーパー前",
+                time: "10月28日(水) 15:30〜",
+                desc: "スーパーで購入したお米や調味料を自宅前まで一緒に運んでほしいです。",
                 status: "open",
                 citizenName: "新井 和子"
             },
             {
                 id: 2,
-                title: "【地域イベント】自治会館での設営お手伝い",
-                category: "地域イベント",
-                location: "〇〇市 中央自治会館",
-                time: "10月25日(日) 13:30〜",
-                desc: "地域イベント用の長机やパイプ椅子の設営のお手伝いをお願いします。",
+                title: "【地域清掃】〇〇中央公園 ボランティア清掃",
+                category: "地域清掃",
+                skillReq: "💪 体力・力仕事",
+                location: "〇〇中央公園 正門入口",
+                time: "10月29日(木) 16:00〜",
+                desc: "秋の落ち葉拾いと公園内の清掃作業の補助をお願いします。",
                 status: "open",
-                citizenName: "自治会事務局"
+                citizenName: "自治会ボランティア"
             }
         ];
 
+        // カレンダーのデモデータ。実際の保存先はまだ接続していません。
+        const calendarEvents = [];
+        const calendarToday = new Date();
+        let calendarViewYear = calendarToday.getFullYear();
+        let calendarViewMonth = calendarToday.getMonth();
+        let calendarSelectedDate = toLocalDateKey(calendarToday);
+
+        function toLocalDateKey(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+        function dateFromKey(key) {
+            const [y, m, d] = key.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+        function formatCalendarDate(key) {
+            const d = dateFromKey(key);
+            return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${'日月火水木金土'[d.getDay()]}）`;
+        }
+        function renderCalendar() {
+            const monthLabel = document.getElementById('calendar-month-label');
+            const daysBox = document.getElementById('calendar-days');
+            if (!monthLabel || !daysBox) return;
+            monthLabel.textContent = `${calendarViewYear}年${calendarViewMonth + 1}月`;
+            daysBox.innerHTML = '';
+            const first = new Date(calendarViewYear, calendarViewMonth, 1);
+            const start = new Date(calendarViewYear, calendarViewMonth, 1 - first.getDay());
+            for (let i = 0; i < 42; i++) {
+                const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+                const key = toLocalDateKey(date);
+                const dayEvents = calendarEvents.filter(ev => ev.date === key);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'calendar-day' + (date.getMonth() !== calendarViewMonth ? ' is-outside' : '') + (key === toLocalDateKey(calendarToday) ? ' is-today' : '') + (key === calendarSelectedDate ? ' is-selected' : '');
+                btn.setAttribute('aria-label', `${formatCalendarDate(key)}、予定${dayEvents.length}件`);
+                btn.setAttribute('aria-pressed', key === calendarSelectedDate ? 'true' : 'false');
+                const num = document.createElement('span');
+                num.className = 'day-number text-sm font-semibold';
+                num.textContent = date.getDate();
+                btn.appendChild(num);
+                const dots = document.createElement('span');
+                dots.className = 'day-dots';
+                [...new Set(dayEvents.map(ev => ev.type))].slice(0, 3).forEach(type => {
+                    const dot = document.createElement('i');
+                    dot.className = `calendar-dot ${type}`;
+                    dots.appendChild(dot);
+                });
+                btn.appendChild(dots);
+                btn.addEventListener('click', () => {
+                    calendarSelectedDate = key;
+                    calendarViewYear = date.getFullYear();
+                    calendarViewMonth = date.getMonth();
+                    renderCalendar();
+                });
+                daysBox.appendChild(btn);
+            }
+            renderCalendarEvents();
+        }
+        function renderCalendarEvents() {
+            const list = document.getElementById('calendar-event-list');
+            const label = document.getElementById('calendar-selected-label');
+            const count = document.getElementById('calendar-selected-count');
+            if (!list || !label || !count) return;
+            const events = calendarEvents.filter(ev => ev.date === calendarSelectedDate).sort((a,b) => a.start.localeCompare(b.start));
+            label.textContent = formatCalendarDate(calendarSelectedDate);
+            count.textContent = `${events.length}件`;
+            list.innerHTML = '';
+            if (!events.length) {
+                list.innerHTML = '<div class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-500 text-center"><i class="fa-regular fa-calendar-plus text-lg block mb-1"></i>この日の予定はありません。<br>空き時間を登録できます。</div>';
+                return;
+            }
+            events.forEach(ev => {
+                const isConfirmed = ev.type === 'confirmed';
+                const card = document.createElement('div');
+                card.className = `rounded-xl border p-3 ${isConfirmed ? 'bg-emerald-50 border-emerald-200' : 'bg-sky-50 border-sky-200'}`;
+                const top = document.createElement('div');
+                top.className = 'flex flex-wrap items-center justify-between gap-2';
+                const time = document.createElement('span');
+                time.className = `font-bold text-sm ${isConfirmed ? 'text-emerald-900' : 'text-sky-900'}`;
+                time.textContent = `${ev.start}〜${ev.end}`;
+                const badge = document.createElement('span');
+                badge.className = `text-xs font-bold rounded-full px-2 py-1 ${isConfirmed ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800'}`;
+                badge.textContent = isConfirmed ? '参加予定' : '空き時間';
+                top.append(time, badge);
+                card.appendChild(top);
+                const desc = document.createElement('p');
+                desc.className = 'text-sm text-slate-700 mt-1';
+                desc.textContent = ev.title || (isConfirmed ? '地域活動' : '対応可能な時間');
+                card.appendChild(desc);
+                if (ev.jobId) {
+                    const detailButton = document.createElement('button');
+                    detailButton.type = 'button';
+                    detailButton.className = 'mt-2 w-full text-left text-xs font-bold text-sky-700 hover:text-sky-900 underline underline-offset-2';
+                    detailButton.textContent = '依頼の詳細を見る';
+                    detailButton.addEventListener('click', () => showCalendarEventDetail(ev.jobId));
+                    card.appendChild(detailButton);
+                }
+                list.appendChild(card);
+            });
+        }
+        function showCalendarEventDetail(jobId) {
+            const job = jobs.find(item => item.id === jobId);
+            const event = calendarEvents.find(item => item.jobId === jobId);
+            if (!job || !event) return;
+            document.getElementById('calendar-detail-title').textContent = job.title;
+            document.getElementById('calendar-detail-date').textContent = formatCalendarDate(event.date);
+            document.getElementById('calendar-detail-time').textContent = `${event.start}〜${event.end}`;
+            document.getElementById('calendar-detail-location').textContent = job.location || '場所未設定';
+            document.getElementById('calendar-detail-requester').textContent = job.citizenName || '未設定';
+            document.getElementById('calendar-detail-description').textContent = job.desc || '依頼内容の説明はありません。';
+            openModal('modal-calendar-event');
+        }
+
+        function changeCalendarMonth(delta) {
+            const d = new Date(calendarViewYear, calendarViewMonth + delta, 1);
+            calendarViewYear = d.getFullYear(); calendarViewMonth = d.getMonth();
+            calendarSelectedDate = toLocalDateKey(d);
+            renderCalendar();
+        }
+        function goCalendarToday() {
+            calendarViewYear = calendarToday.getFullYear(); calendarViewMonth = calendarToday.getMonth();
+            calendarSelectedDate = toLocalDateKey(calendarToday); renderCalendar();
+        }
         document.addEventListener('DOMContentLoaded', () => {
             renderStudentJobs();
             renderCitizenJobs();
+            renderCalendar();
         });
 
         function nextStep(step) {
@@ -616,14 +1422,339 @@
             openModal('modal-auth');
         }
 
-        function switchMode(mode) {
+        function startTour() {
+            currentTourStep = 1;
+            document.getElementById('tour-overlay').classList.remove('hidden');
+            showTourStep(currentTourStep);
+        }
+
+        function showTourStep(stepIndex) {
+            clearSpotlights();
+            const stepData = tourSteps[stepIndex - 1];
+
+            if (stepData.tab) {
+                switchTab(stepData.tab);
+            }
+
+            document.getElementById('tour-step-badge').innerText = stepData.badge;
+            document.getElementById('tour-target-title').innerText = stepData.targetTitle;
+            document.getElementById('tour-title').innerText = stepData.title;
+            document.getElementById('tour-desc').innerText = stepData.desc;
+
+            const prevBtn = document.getElementById('tour-prev-btn');
+            const nextBtn = document.getElementById('tour-next-btn');
+
+            if (stepIndex === 1) prevBtn.classList.add('hidden');
+            else prevBtn.classList.remove('hidden');
+
+            if (stepIndex === tourSteps.length) nextBtn.innerHTML = '完了する <i class="fa-solid fa-check ml-1"></i>';
+            else nextBtn.innerHTML = '次へ <i class="fa-solid fa-chevron-right ml-1"></i>';
+
+            setTimeout(() => {
+                const targetElem = document.getElementById(stepData.targetId);
+                if (targetElem) {
+                    targetElem.classList.add('spotlight-active');
+                    targetElem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }, 100);
+        }
+
+        function nextTourStep() {
+            if (currentTourStep < tourSteps.length) {
+                currentTourStep++;
+                showTourStep(currentTourStep);
+            } else {
+                endTour();
+            }
+        }
+
+        function prevTourStep() {
+            if (currentTourStep > 1) {
+                currentTourStep--;
+                showTourStep(currentTourStep);
+            }
+        }
+
+        function clearSpotlights() {
+            tourSteps.forEach(s => {
+                const elem = document.getElementById(s.targetId);
+                if (elem) elem.classList.remove('spotlight-active');
+            });
+        }
+
+        function endTour() {
+            clearSpotlights();
+            document.getElementById('tour-overlay').classList.add('hidden');
+            switchTab('home');
+        }
+
+        function toggleRoleFields() {
+            const role = document.getElementById('reg-role').value;
+            const studentField = document.getElementById('role-field-student');
+            const citizenField = document.getElementById('role-field-citizen');
+
+            if (role === 'student') {
+                studentField.classList.remove('hidden');
+                citizenField.classList.add('hidden');
+            } else {
+                studentField.classList.add('hidden');
+                citizenField.classList.remove('hidden');
+            }
+        }
+
+        // 公開情報は登録不要で閲覧可能。カテゴリで表示を絞り込む。
+        function filterPublicEvents(type) {
+            document.querySelectorAll('#public-event-list [data-public-type]').forEach(card => {
+                card.classList.toggle('hidden', type !== 'all' && card.dataset.publicType !== type);
+            });
+        }
+
+        // 登録フォームのリアルタイム入力チェック（この画面内だけの表示確認）
+        function setLiveFieldStatus(id, valid, message, touched=true) {
+            const input = document.getElementById(id);
+            if (!input) return;
+            let status = document.getElementById(id + '-live-status');
+            if (!status) {
+                status = document.createElement('p');
+                status.id = id + '-live-status';
+                status.className = 'text-[10px] mt-1';
+                input.insertAdjacentElement('afterend', status);
+            }
+            if (!touched) { status.textContent = ''; input.classList.remove('border-rose-400','border-emerald-500'); return; }
+            status.textContent = (valid ? '✓ ' : '・') + message;
+            status.className = 'text-[10px] mt-1 ' + (valid ? 'text-emerald-700 font-bold' : 'text-rose-600');
+            input.classList.toggle('border-emerald-500', !!valid);
+            input.classList.toggle('border-rose-400', !valid);
+        }
+        function validateLiveRegistrationField(id) {
+            const el = document.getElementById(id); if (!el) return true;
+            const value = el.value.trim(); let valid = false, msg = '';
+            if (id === 'auth-email') { valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value); msg = valid ? 'メールアドレスの形式 OK' : 'メールアドレスの形式を確認'; }
+            else if (id === 'auth-password') { valid = value.length >= 6; msg = valid ? '6文字以上 OK' : '6文字以上入力'; }
+            else if (id === 'reg-last-name' || id === 'reg-first-name') { valid = value.length > 0; msg = valid ? '入力済み' : '入力してください'; }
+            else if (id === 'reg-school') { valid = value.length > 0; msg = valid ? '学校名入力済み' : '学校名を入力してください'; }
+            else if (id === 'reg-area') { valid = value.length > 0; msg = valid ? '地域入力済み' : 'お住まいの地域を入力してください'; }
+            setLiveFieldStatus(id, valid, msg, true); return valid;
+        }
+        function initializeLiveRegistrationChecks() {
+            ['auth-email','auth-password','reg-last-name','reg-first-name','reg-school','reg-area'].forEach(id => {
+                const el = document.getElementById(id); if (!el) return;
+                el.addEventListener('input', () => validateLiveRegistrationField(id));
+                el.addEventListener('blur', () => { if (el.value.trim()) validateLiveRegistrationField(id); });
+            });
+        }
+
+        // 画面確認用の一時アカウント。ページを再読み込みすると消えるデモ認証です。
+        const demoAccounts = [];
+        let authMode = 'register';
+
+        function setAuthMode(mode) {
+            authMode = mode;
+            const isRegister = mode === 'register';
+            document.getElementById('auth-tab-register').className = isRegister
+                ? 'rounded-lg bg-sky-600 text-white font-bold py-2'
+                : 'rounded-lg bg-slate-100 text-slate-600 font-bold py-2';
+            document.getElementById('auth-tab-login').className = !isRegister
+                ? 'rounded-lg bg-sky-600 text-white font-bold py-2'
+                : 'rounded-lg bg-slate-100 text-slate-600 font-bold py-2';
+            document.getElementById('auth-profile-fields').classList.toggle('hidden', !isRegister);
+            document.querySelectorAll('#auth-profile-fields input, #auth-profile-fields select').forEach(field => {
+                field.disabled = !isRegister;
+            });
+            document.getElementById('auth-submit').textContent = isRegister ? 'アカウントを作成' : 'ログインする';
+            document.getElementById('auth-password').autocomplete = isRegister ? 'new-password' : 'current-password';
+            if (isRegister) toggleRoleFields();
+            showAuthMessage('', '');
+        }
+
+        function showAuthMessage(message, type) {
+            const el = document.getElementById('auth-message');
+            el.textContent = message;
+            el.className = message
+                ? `rounded-lg p-2 text-xs ${type === 'error' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`
+                : 'hidden';
+        }
+
+        // スキル文章の分析デモ。実際のAI APIには接続しておらず、キーワードから候補を抽出します。
+        const skillKeywordMap = [
+            { label: '買い物・商品選び', words: ['買い物','買い出し','商品選び','品物','スーパー'] },
+            { label: '荷物運び', words: ['荷物','運ぶ','運搬','重いもの'] },
+            { label: 'スマホ・ITサポート', words: ['スマホ','スマートフォン','アプリ','パソコン','操作'] },
+            { label: '会話・交流', words: ['会話','話す','話し相手','人と話','コミュニケーション'] },
+            { label: '高齢者との交流', words: ['高齢者','お年寄り','シニア'] },
+            { label: '子どもとの交流', words: ['子ども','こども','児童'] },
+            { label: 'イベント受付・案内', words: ['受付','案内','誘導'] },
+            { label: 'イベント設営・片付け', words: ['設営','準備','片付け','会場づくり'] },
+            { label: '清掃・草取り', words: ['清掃','掃除','草取り','草むしり','ごみ拾い'] },
+            { label: '地域行事の補助', words: ['お祭り','祭り','自治会','地域行事','イベント'] }
+        ];
+        let confirmedRegistrationSkills = [];
+        function analyzeRegistrationSkills() {
+            const canText = document.getElementById('reg-skills-can').value.trim();
+            const wantText = document.getElementById('reg-skills-want').value.trim();
+            if (!canText && !wantText) {
+                const result = document.getElementById('skill-analysis-result');
+                result.classList.remove('hidden');
+                result.innerHTML = '<p class="text-rose-700">「できること」か「やってみたいこと」のどちらかを入力してください。</p>';
+                return;
+            }
+            const found = [];
+            skillKeywordMap.forEach(item => {
+                const inCan = item.words.some(word => canText.includes(word));
+                const inWant = item.words.some(word => wantText.includes(word));
+                if (inCan) found.push({ label: item.label, type: 'can' });
+                if (inWant) found.push({ label: item.label, type: 'want' });
+            });
+            confirmedRegistrationSkills = found;
+            const result = document.getElementById('skill-analysis-result');
+            result.classList.remove('hidden');
+            if (!found.length) {
+                result.innerHTML = '<p class="font-bold text-violet-900">スキル候補を特定できませんでした。</p><p class="mt-1">もう少し具体的に書くか、自由入力内容を市の担当者と確認する想定です。</p>';
+                return;
+            }
+            result.innerHTML = '<p class="font-bold text-violet-900 mb-2">分析候補（内容を確認して登録）</p>' + found.map((item, i) => `<label class="flex items-center gap-2 py-1"><input type="checkbox" class="skill-result-check" data-index="${i}" checked><span>${escapeHtml(item.label)} <strong class="${item.type === 'can' ? 'text-emerald-700' : 'text-sky-700'}">${item.type === 'can' ? 'できる・経験あり' : 'やってみたい'}</strong></span></label>`).join('') + '<p class="mt-2 text-[10px] text-violet-800">不要な候補はチェックを外してください。登録時にチェック済みの候補だけ保存します。</p>';
+        }
+        function getConfirmedRegistrationSkills() {
+            return Array.from(document.querySelectorAll('.skill-result-check:checked')).map(el => confirmedRegistrationSkills[Number(el.dataset.index)]).filter(Boolean);
+        }
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        }
+
+        // 登録ボタンから直接呼び出す。フォーム送信イベントに依存しない。
+        function handleAuthButtonClick() {
+            handleAuthSubmit({
+                preventDefault: function () {}
+            });
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+
+            const emailInput = document.getElementById('auth-email');
+            const passwordInput = document.getElementById('auth-password');
+            const email = emailInput.value.trim().toLowerCase();
+            const password = passwordInput.value;
+            const submitButton = document.getElementById('auth-submit');
+
+            // ブラウザ標準の入力チェックに任せきりにせず、画面内に理由を表示する
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                showAuthMessage('メールアドレスの形式を確認してください。', 'error');
+                emailInput.focus();
+                return;
+            }
+            if (password.length < 6) {
+                showAuthMessage('パスワードは6文字以上で入力してください。', 'error');
+                passwordInput.focus();
+                return;
+            }
+
+            submitButton.disabled = true;
+            submitButton.textContent = authMode === 'register' ? '作成しています…' : '確認しています…';
+
+            try {
+                if (authMode === 'register') {
+                    const role = document.getElementById('reg-role').value;
+                    const lastName = document.getElementById('reg-last-name').value.trim();
+                    const firstName = document.getElementById('reg-first-name').value.trim();
+
+                    if (!lastName || !firstName) {
+                        showAuthMessage('姓と名を入力してください。', 'error');
+                        if (!lastName) document.getElementById('reg-last-name').focus();
+                        else document.getElementById('reg-first-name').focus();
+                        return;
+                    }
+
+                    if (demoAccounts.some(account => account.email === email)) {
+                        showAuthMessage('このメールアドレスは登録済みです。「ログイン」を選んでください。', 'error');
+                        return;
+                    }
+
+                    const account = {
+                        email,
+                        password,
+                        role,
+                        lastName,
+                        firstName,
+                        school: role === 'student' ? document.getElementById('reg-school').value.trim() : '',
+                        grade: role === 'student' ? document.getElementById('reg-grade').value : '',
+                        skills: role === 'student' ? getConfirmedRegistrationSkills() : [],
+                        area: role === 'citizen' ? document.getElementById('reg-area').value.trim() : '',
+                        purpose: role === 'citizen' ? document.getElementById('reg-purpose').value : ''
+                    };
+
+                    demoAccounts.push(account);
+                    applyAccountProfile(account);
+                    return;
+                }
+
+                const account = demoAccounts.find(item =>
+                    item.email === email && item.password === password
+                );
+
+                if (!account) {
+                    showAuthMessage(
+                        'アカウントが見つからないか、パスワードが違います。デモでは、このページを開いている間に登録したアカウントでログインしてください。',
+                        'error'
+                    );
+                    return;
+                }
+
+                applyAccountProfile(account);
+            } catch (error) {
+                console.error('ミッカリのデモ認証エラー:', error);
+                showAuthMessage('処理中にエラーが発生しました。入力内容を確認して、もう一度お試しください。', 'error');
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = authMode === 'register' ? 'アカウントを作成' : 'ログインする';
+            }
+        }
+
+        function applyAccountProfile(account) {
+            document.querySelector('header')?.classList.remove('hidden');
+            document.querySelectorAll('.prototype-notice, #student-badge-alert').forEach(el => el.classList.remove('hidden'));
+            document.querySelector('nav.fixed')?.classList.remove('hidden');
+            document.getElementById('public-browse-zone')?.classList.remove('hidden');
+            const fullName = `${account.lastName} ${account.firstName}`.trim() || 'デモユーザー';
+            if (account.role === 'student') {
+                document.getElementById('profile-name').innerText = fullName;
+                document.getElementById('profile-school').innerText = account.school || '学校未設定';
+                document.getElementById('profile-grade').innerText = account.grade || '学年未設定';
+                document.getElementById('badge-modal-name').innerText = fullName;
+                document.getElementById('badge-modal-school').innerText = account.school || '学校未設定';
+                document.getElementById('badge-modal-grade').innerText = account.grade || '';
+                const skillTags = document.getElementById('profile-skills-tags');
+                if (skillTags) skillTags.innerHTML = (account.skills && account.skills.length)
+                    ? account.skills.map(item => `<span class="bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full font-bold whitespace-nowrap">${escapeHtml(item.label)}：${item.type === 'can' ? 'できる' : 'やってみたい'}</span>`).join('')
+                    : '<span class="text-slate-500">スキル未登録</span>';
+            }
+            switchRoleMode(account.role);
+            closeModal('modal-auth');
+            const headerButton = document.querySelectorAll('header button')[1];
+            if (headerButton) headerButton.textContent = 'ログイン中';
+            showAuthMessage('', '');
+            document.getElementById('auth-form').reset();
+            setAuthMode('register');
+            toggleRoleFields();
+
+            // 認証成功後はチュートリアルで画面を覆わず、ホーム画面を表示する
+            switchTab('home');
+            const notice = document.getElementById('auth-success-notice');
+            if (notice) {
+                notice.textContent = `${fullName} さん、ようこそ！`;
+                notice.classList.remove('hidden');
+                window.setTimeout(() => notice.classList.add('hidden'), 4500);
+            }
+        }
+
+        function switchRoleMode(mode) {
             document.getElementById('mode-student').classList.add('hidden');
             document.getElementById('mode-citizen').classList.add('hidden');
             document.getElementById('mode-admin').classList.add('hidden');
 
-            document.getElementById('tab-student').classList.remove('tab-active');
-            document.getElementById('tab-citizen').classList.remove('tab-active');
-            document.getElementById('tab-admin').classList.remove('tab-active');
+            document.getElementById('role-student').classList.remove('font-bold', 'text-sky-600', 'border-b-2', 'border-sky-600');
+            document.getElementById('role-citizen').classList.remove('font-bold', 'text-sky-600', 'border-b-2', 'border-sky-600');
+            document.getElementById('role-admin').classList.remove('font-bold', 'text-sky-600', 'border-b-2', 'border-sky-600');
 
             const alertBox = document.getElementById('student-badge-alert');
             if (mode === 'student') {
@@ -633,7 +1764,28 @@
             }
 
             document.getElementById(`mode-${mode}`).classList.remove('hidden');
-            document.getElementById(`tab-${mode}`).classList.add('tab-active');
+            document.getElementById(`role-${mode}`).classList.add('font-bold', 'text-sky-600', 'border-b-2', 'border-sky-600');
+        }
+
+        function switchTab(tab) {
+            document.getElementById('page-student-home').classList.add('hidden');
+            document.getElementById('page-student-calendar').classList.add('hidden');
+            document.getElementById('page-student-portfolio').classList.add('hidden');
+
+            document.getElementById('nav-home').classList.remove('nav-active');
+            document.getElementById('nav-calendar').classList.remove('nav-active');
+            document.getElementById('nav-portfolio').classList.remove('nav-active');
+
+            if (tab === 'home') {
+                document.getElementById('page-student-home').classList.remove('hidden');
+                document.getElementById('nav-home').classList.add('nav-active');
+            } else if (tab === 'calendar') {
+                document.getElementById('page-student-calendar').classList.remove('hidden');
+                document.getElementById('nav-calendar').classList.add('nav-active');
+            } else if (tab === 'portfolio') {
+                document.getElementById('page-student-portfolio').classList.remove('hidden');
+                document.getElementById('nav-portfolio').classList.add('nav-active');
+            }
         }
 
         function renderStudentJobs() {
@@ -643,16 +1795,16 @@
             jobs.forEach(job => {
                 if (job.status === 'open') {
                     const card = `
-                        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm space-y-2 fade-in">
+                        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm space-y-2">
                             <div class="flex justify-between items-start">
                                 <span class="bg-sky-100 text-sky-800 text-[10px] px-2 py-0.5 rounded font-bold">${job.category}</span>
-                                <span class="text-[10px] text-emerald-600 font-bold"><i class="fa-solid fa-wand-magic-sparkles mr-0.5"></i>AI一致</span>
+                                <span class="text-[10px] text-emerald-600 font-bold"><i class="fa-solid fa-wand-magic-sparkles mr-0.5"></i>条件に合う項目あり</span>
                             </div>
                             <h4 class="font-bold text-xs text-slate-800">${job.title}</h4>
                             <p class="text-[10px] text-slate-600"><i class="fa-solid fa-location-dot mr-1"></i>${job.location} (${job.time})</p>
                             <div class="pt-1.5 border-t flex justify-between items-center">
                                 <span class="text-[10px] text-slate-500">依頼者: ${job.citizenName}</span>
-                                <button onclick="applyJob(${job.id})" class="bg-sky-600 hover:bg-sky-700 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg transition">
+                                <button type="button" onclick="applyJob(${job.id})" class="bg-sky-600 hover:bg-sky-700 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg transition">
                                     手挙げて応募
                                 </button>
                             </div>
@@ -663,26 +1815,123 @@
             });
         }
 
+        function renderStudentChatEntry() {
+            const entry = document.getElementById('student-chat-entry');
+            const title = document.getElementById('student-chat-job-title');
+            if (!entry || !title) return;
+            const matchedJob = jobs.find(job => job.status === 'matched');
+            if (matchedJob) {
+                title.textContent = matchedJob.title;
+                entry.classList.remove('hidden');
+            } else {
+                entry.classList.add('hidden');
+                title.textContent = '';
+            }
+        }
+
         function applyJob(id) {
             const job = jobs.find(j => j.id === id);
             if (job) {
                 job.status = 'matched';
 
-                const calList = document.getElementById('calendar-event-list');
-                const eventCard = `
-                    <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200 fade-in">
-                        <div class="flex justify-between items-center mb-0.5">
-                            <span class="font-bold text-emerald-900 text-[11px]"><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>${job.time}</span>
-                            <span class="bg-emerald-200 text-emerald-800 text-[9px] px-1.5 py-0.5 rounded font-bold">予定確定</span>
-                        </div>
-                        <p class="text-[11px] font-bold text-slate-800 truncate">${job.title}</p>
-                    </div>
-                `;
-                calList.innerHTML = eventCard + calList.innerHTML;
+                const fallbackDate = new Date();
+                fallbackDate.setDate(fallbackDate.getDate() + 7);
+                const eventDate = job.date || toLocalDateKey(fallbackDate);
+                if (!calendarEvents.some(ev => ev.jobId === job.id)) {
+                    const timeMatch = (job.time || '').match(/(\d{1,2}):(\d{2})/);
+                    const startTime = timeMatch ? `${String(timeMatch[1]).padStart(2, '0')}:${timeMatch[2]}` : (job.startTime || '13:00');
+                    const [hh, mm] = startTime.split(':').map(Number);
+                    const endDate = new Date(2000, 0, 1, hh, mm + 60);
+                    const endTime = `${String(endDate.getHours()).padStart(2, '0')}:${String(endDate.getMinutes()).padStart(2, '0')}`;
+                    calendarEvents.push({ jobId: job.id, date: eventDate, start: startTime, end: job.endTime || endTime, title: job.title, type: 'confirmed', location: job.location, requester: job.citizenName, description: job.desc });
+                }
+                calendarSelectedDate = eventDate;
+                const selected = dateFromKey(eventDate);
+                calendarViewYear = selected.getFullYear(); calendarViewMonth = selected.getMonth();
+                renderCalendar();
 
                 alert(`「${job.title}」に応募し、マッチングが確定しました！\nカレンダーに予定を自動追加しました。`);
                 renderStudentJobs();
                 renderCitizenJobs();
+                renderStudentChatEntry();
+                openModal('modal-chat');
+            }
+        }
+
+        function openReflectionModal(id) {
+            const insightText = document.getElementById(`portfolio-insight-${id}`).innerText;
+            const growthText = document.getElementById(`portfolio-growth-${id}`).innerText;
+
+            document.getElementById('edit-insight').value = insightText;
+            document.getElementById('edit-growth').value = growthText;
+
+            openModal('modal-reflection-edit');
+        }
+
+        function saveReflectionDraft() {
+            const insightText = document.getElementById('edit-insight').value.trim();
+            const growthText = document.getElementById('edit-growth').value.trim();
+
+            if (insightText) document.getElementById('portfolio-insight-1').innerText = insightText;
+            if (growthText) document.getElementById('portfolio-growth-1').innerText = growthText;
+
+            closeModal('modal-reflection-edit');
+            alert('探究振り返りを「一時保存」しました。いつでも再編集が可能です！');
+        }
+
+        // ポートフォリオ提出処理。クリックイベントから直接呼び出し、結果を画面内にも表示する。
+        function showReflectionFeedback(message, isError) {
+            const feedback = document.getElementById('reflection-submit-feedback');
+            if (!feedback) return;
+            feedback.textContent = message;
+            feedback.className = isError
+                ? 'text-[10px] rounded-lg p-2 bg-rose-50 text-rose-700 border border-rose-200'
+                : 'text-[10px] rounded-lg p-2 bg-emerald-50 text-emerald-700 border border-emerald-200';
+        }
+
+        function handleReflectionSubmitButtonClick() {
+            try {
+                handleReflectionSubmit({ preventDefault: function () {} });
+            } catch (error) {
+                console.error('ポートフォリオ提出エラー:', error);
+                showReflectionFeedback('提出処理でエラーが発生しました。画面を再読み込みして、もう一度お試しください。', true);
+            }
+        }
+
+        function handleReflectionSubmit(e) {
+            if (e && typeof e.preventDefault === 'function') e.preventDefault();
+            const insightEl = document.getElementById('edit-insight');
+            const growthEl = document.getElementById('edit-growth');
+            const insightText = insightEl ? insightEl.value.trim() : '';
+            const growthText = growthEl ? growthEl.value.trim() : '';
+
+            if (!insightText || !growthText) {
+                showReflectionFeedback('2つの入力欄をどちらも記入してください。', true);
+                if (!insightText && insightEl) insightEl.focus();
+                else if (growthEl) growthEl.focus();
+                return;
+            }
+
+            const insightOutput = document.getElementById('portfolio-insight-1');
+            const growthOutput = document.getElementById('portfolio-growth-1');
+            if (!insightOutput || !growthOutput) {
+                showReflectionFeedback('記録欄が見つからず提出できませんでした。', true);
+                return;
+            }
+
+            insightOutput.innerText = insightText;
+            growthOutput.innerText = growthText;
+            const status = document.getElementById('portfolio-status-1');
+            if (status) {
+                status.innerText = '審査待ち（デモ提出済み）';
+                status.className = 'text-[9px] bg-sky-100 text-sky-800 border border-sky-200 px-1.5 py-0.5 rounded font-bold';
+            }
+
+            closeModal('modal-reflection-edit');
+            const notice = document.getElementById('portfolio-submit-notice');
+            if (notice) {
+                notice.textContent = '振り返りを提出しました（デモ）。現在は審査待ちです。';
+                notice.className = 'text-[10px] rounded-lg p-2 bg-emerald-50 text-emerald-700 border border-emerald-200';
             }
         }
 
@@ -691,87 +1940,79 @@
             const dateVal = document.getElementById('sched-date').value;
             const startVal = document.getElementById('sched-start').value;
             const endVal = document.getElementById('sched-end').value;
-
             if (!dateVal) return;
-
-            const calList = document.getElementById('calendar-event-list');
-            const eventCard = `
-                <div class="bg-sky-50 p-2.5 rounded-xl border border-sky-200 fade-in">
-                    <div class="flex justify-between items-center mb-0.5">
-                        <span class="font-bold text-sky-900 text-[11px]"><i class="fa-regular fa-clock mr-1"></i>${dateVal} ${startVal} - ${endVal}</span>
-                        <span class="bg-sky-200 text-sky-800 text-[9px] px-1.5 py-0.5 rounded font-bold">空き時間</span>
-                    </div>
-                    <p class="text-[10px] text-slate-600">登録済み（お手伝い募集中）</p>
-                </div>
-            `;
-            calList.innerHTML = eventCard + calList.innerHTML;
-
+            if (startVal >= endVal) {
+                alert('終了時間は開始時間より後に設定してください。');
+                return;
+            }
+            const overlaps = calendarEvents.some(ev => ev.date === dateVal && startVal < ev.end && endVal > ev.start);
+            if (overlaps) {
+                alert('同じ時間帯に予定が登録されています。時間を確認してください。');
+                return;
+            }
+            calendarEvents.push({ date: dateVal, start: startVal, end: endVal, title: '対応可能な時間', type: 'available' });
+            calendarSelectedDate = dateVal;
+            const chosen = dateFromKey(dateVal);
+            calendarViewYear = chosen.getFullYear(); calendarViewMonth = chosen.getMonth();
+            renderCalendar();
             closeModal('modal-add-schedule');
-            alert(`空き時間（${dateVal} ${startVal}〜${endVal}）を追加しました！`);
+            document.getElementById('sched-date').value = '';
+            alert('空き時間をカレンダーに追加しました。（デモ表示）');
         }
 
-        function openPointPayModal() {
-            closeModal('modal-use-points');
-            openModal('modal-point-pay');
+        // 送信ボタンから直接呼び出す。フォーム送信イベントに依存しない。
+        function handleSendChatButtonClick() {
+            handleSendChat({ preventDefault: function () {} });
         }
 
-        function openDonationModal() {
-            closeModal('modal-use-points');
-            openModal('modal-donate');
-        }
-
-        function simulateStorePay() {
-            if (currentPoints < 200) {
-                alert("利用可能なポイントが不足しています。");
-                return;
-            }
-            currentPoints -= 200;
-            updatePointDisplays();
-            closeModal('modal-point-pay');
-            alert(`【QR決済完了】\n加盟店で200ptの決済を行いました。残額: ${currentPoints}pt`);
-        }
-
-        function handleDonateSubmit(e) {
-            e.preventDefault();
-            const target = document.getElementById('donate-target').value;
-            const amountVal = parseInt(document.getElementById('donate-amount').value, 10);
-
-            if (currentPoints < amountVal) {
-                alert("ポイント残高が不足しています。");
+        function handleSendChat(e) {
+            if (e && typeof e.preventDefault === 'function') e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const msg = input ? input.value.trim() : '';
+            if (!msg) {
+                if (input) input.focus();
                 return;
             }
 
-            currentPoints -= amountVal;
-            updatePointDisplays();
-            closeModal('modal-donate');
-            alert(`【寄付完了】\n「${target}」へ ${amountVal}pt を寄付しました。残額: ${currentPoints}pt`);
-        }
-
-        function updatePointDisplays() {
-            document.getElementById('student-points').innerText = currentPoints;
-            document.getElementById('modal-point-val').innerText = currentPoints;
+            const chatContainer = document.getElementById('chat-messages');
+            if (!chatContainer) return;
+            // innerHTMLへ直接文字列を埋め込まず、入力内容をテキストとして追加する。
+            const userBubble = document.createElement('div');
+            userBubble.className = 'bg-sky-600 text-white p-2.5 rounded-2xl rounded-tr-none max-w-[85%] ml-auto self-end shadow-sm';
+            userBubble.textContent = msg;
+            chatContainer.appendChild(userBubble);
+            input.value = '';
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            input.focus();
         }
 
         function handleCreateJob(e) {
             e.preventDefault();
             const title = document.getElementById('job-title').value;
             const category = document.getElementById('job-category').value;
+            const skillReq = document.getElementById('job-skill-req').value;
             const location = document.getElementById('job-location').value;
+            const date = document.getElementById('job-date').value;
+            const time = document.getElementById('job-time').value;
             const desc = document.getElementById('job-desc').value;
 
             const newJob = {
                 id: Date.now(),
                 title: title,
                 category: category,
+                skillReq: skillReq,
                 location: location,
-                time: "指定日時",
+                time: `${date} ${time}`,
+                date: date,
+                startTime: time,
+                endTime: time,
                 desc: desc,
                 status: "open",
                 citizenName: "新井 和子"
             };
 
             jobs.unshift(newJob);
-            alert("お手伝いを投稿しました！");
+            alert("依頼をデモ画面に追加しました。実際の募集には運営確認が必要です。");
             document.getElementById('form-create-job').reset();
             renderStudentJobs();
             renderCitizenJobs();
@@ -787,12 +2028,17 @@
                     : '<span class="bg-emerald-100 text-emerald-800 text-[9px] px-1.5 py-0.5 rounded font-bold">マッチ成立</span>';
 
                 const card = `
-                    <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm space-y-1 fade-in">
+                    <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm space-y-1.5">
                         <div class="flex items-center space-x-2">
                             ${statusBadge}
                             <h4 class="font-bold text-xs text-slate-800 truncate">${job.title}</h4>
                         </div>
                         <p class="text-[10px] text-slate-600"><i class="fa-solid fa-location-dot mr-1"></i>${job.location}</p>
+                        ${job.status === 'matched' ? `
+                            <button type="button" onclick="openModal('modal-chat')" class="w-full bg-sky-600 text-white text-[10px] font-bold py-1 rounded-lg hover:bg-sky-700 transition">
+                                <i class="fa-solid fa-comments mr-1"></i>チャットを開く
+                            </button>
+                        ` : ''}
                     </div>
                 `;
                 container.innerHTML += card;
@@ -800,52 +2046,348 @@
         }
 
         function simulateVoiceInput() {
-            document.getElementById('job-title').value = "お米と重い野菜の買い物補助";
-            document.getElementById('job-desc').value = "〇〇スーパーでお米（5kg）を購入するため、自宅まで運ぶのお手伝いをお願いします。";
-        }
-
-        function simulateQrScan() {
-            alert("【QRチェックイン成功】\n本人確認および現地集合の安全確認が完了しました！");
-            closeModal('modal-my-qr');
+            document.getElementById('job-title').value = "〇〇スーパーでの重いお米・調味料の買い物補助";
+            document.getElementById('job-desc').value = "〇〇スーパー前で集合し、5kgのお米と重い荷物を一緒に自宅前まで運んでいただきたいです。";
         }
 
         function openModal(id) {
-            document.getElementById(id).classList.remove('hidden');
+            const modal = document.getElementById(id);
+            if (!modal) return;
+            if (id === 'modal-use-points') syncPointBalance();
+            modal.classList.remove('hidden');
         }
         function closeModal(id) {
-            document.getElementById(id).classList.add('hidden');
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.add('hidden');
         }
 
-        function toggleRoleFields() {
-            const role = document.getElementById('reg-role').value;
-            const studentField = document.getElementById('role-field-student');
-            if (role === 'student') {
-                studentField.classList.remove('hidden');
+        // 活動実績のデモ集計。活動時間・分野別回数は画面内のサンプル値です。
+        const demoStatsBase = { activities: 3, hours: 4.5, earnedPoints: 600, approved: 1, shopping: 1, cleaning: 1, event: 1 };
+        // 累計利用ポイントは獲得ポイントと別に管理する（残高と混同しないため）。
+        let demoPointsUsedTotal = 0;
+        function updatePortfolioStats() {
+            const pointsEl = document.getElementById('student-points');
+            const approveButton = document.getElementById('admin-approve-portfolio-button');
+            const statusEl = document.getElementById('portfolio-status-1');
+            const isExtraApproved = !!(approveButton && approveButton.dataset.pointsAwarded === 'true');
+            const currentPoints = pointsEl ? (Number.parseInt(pointsEl.textContent.replace(/[^0-9-]/g, ''), 10) || 0) : 600;
+            const earnedPoints = demoStatsBase.earnedPoints + (isExtraApproved ? 100 : 0);
+            const activityCount = demoStatsBase.activities + (isExtraApproved ? 1 : 0);
+            const approvedCount = demoStatsBase.approved + (isExtraApproved ? 1 : 0);
+            const shoppingCount = demoStatsBase.shopping + (isExtraApproved ? 1 : 0);
+            const hours = demoStatsBase.hours + (isExtraApproved ? 1.5 : 0);
+            const values = {
+                'stats-activity-count': activityCount,
+                'stats-activity-hours': hours.toFixed(1),
+                'stats-earned-points': earnedPoints,
+                'stats-approved-count': approvedCount,
+                'stats-shopping-label': shoppingCount + '回',
+                'stats-cleaning-label': demoStatsBase.cleaning + '回',
+                'stats-event-label': demoStatsBase.event + '回',
+                'stats-current-points': currentPoints,
+                'stats-used-points': demoPointsUsedTotal,
+                'student-completed-count': activityCount
+            };
+            Object.entries(values).forEach(([id, value]) => { const el = document.getElementById(id); if (el) el.textContent = String(value); });
+            const max = Math.max(shoppingCount, demoStatsBase.cleaning, demoStatsBase.event, 1);
+            [['stats-shopping-bar', shoppingCount], ['stats-cleaning-bar', demoStatsBase.cleaning], ['stats-event-bar', demoStatsBase.event]].forEach(([id, count]) => {
+                const el = document.getElementById(id); if (el) el.style.width = (Number(count) / max * 100) + '%';
+            });
+        }
+
+        // ポイント利用・寄付のデモ処理。残高不足や二重クリック時も残高を確認して処理する。
+        function syncPointBalance() {
+            const studentPoints = document.getElementById('student-points');
+            const modalPoints = document.getElementById('modal-point-val');
+            if (!studentPoints) return 0;
+            const balance = Math.max(0, Number.parseInt(studentPoints.textContent.replace(/[^0-9-]/g, ''), 10) || 0);
+            if (modalPoints) modalPoints.textContent = String(balance);
+            return balance;
+        }
+
+        function usePointsDemo(amount, purpose) {
+            const studentPoints = document.getElementById('student-points');
+            const modalPoints = document.getElementById('modal-point-val');
+            const notice = document.getElementById('point-use-notice');
+            const cost = Number(amount);
+            if (!studentPoints || !Number.isFinite(cost) || cost <= 0) {
+                if (notice) notice.textContent = 'ポイント残高を確認できませんでした。';
+                return;
+            }
+            const current = syncPointBalance();
+            if (current < cost) {
+                if (notice) {
+                    notice.textContent = 'ポイントが足りません。必要：' + cost + 'pt／現在：' + current + 'pt';
+                    notice.className = 'text-[10px] text-rose-600 text-center font-bold';
+                }
+                alert('ポイントが不足しています。現在の残高は' + current + 'ptです。');
+                return;
+            }
+            const next = current - cost;
+            demoPointsUsedTotal += cost;
+            studentPoints.textContent = String(next);
+            if (modalPoints) modalPoints.textContent = String(next);
+            if (notice) {
+                notice.textContent = purpose + 'が完了しました。' + cost + 'pt利用／残高 ' + next + 'pt';
+                notice.className = 'text-[10px] text-emerald-700 text-center font-bold';
+            }
+            updatePortfolioStats();
+            alert(purpose + 'が完了しました（デモ）。' + cost + 'ptを利用しました。残高は' + next + 'ptです。');
+        }
+        // ポートフォリオ提出ボタンはネイティブのクリックイベントで確実に処理する。
+        const adminApprovePortfolioButton = document.getElementById('admin-approve-portfolio-button');
+        if (adminApprovePortfolioButton) {
+            adminApprovePortfolioButton.addEventListener('click', function (event) {
+                event.preventDefault();
+                handleApprovePortfolioDemo();
+            });
+        }
+
+        const reflectionSubmitButton = document.getElementById('reflection-submit-button');
+        if (reflectionSubmitButton) {
+            reflectionSubmitButton.addEventListener('click', function (event) {
+                event.preventDefault();
+                handleReflectionSubmitButtonClick();
+            });
+        }
+
+
+        // 運営ページ：提出されたポートフォリオをデモ承認し、生徒側にも状態を反映する。
+        function handleApprovePortfolioDemo() {
+            const status = document.getElementById('portfolio-status-1');
+            const queueStatus = document.getElementById('admin-portfolio-queue-status');
+            const pendingCount = document.getElementById('admin-pending-count');
+            const approveButton = document.getElementById('admin-approve-portfolio-button');
+            const notice = document.getElementById('portfolio-submit-notice');
+
+            // 承認時にデモポイントを付与する（同じ記録への二重付与を防止）。
+            const pointsDisplay = document.getElementById('student-points');
+            const modalPointsDisplay = document.getElementById('modal-point-val');
+            const alreadyAwarded = approveButton && approveButton.dataset.pointsAwarded === 'true';
+            const awardedPoints = 100;
+            let newTotalPoints = null;
+            if (!alreadyAwarded && pointsDisplay) {
+                const currentPoints = Number.parseInt(pointsDisplay.textContent.replace(/[^0-9-]/g, ''), 10) || 0;
+                newTotalPoints = currentPoints + awardedPoints;
+                pointsDisplay.textContent = String(newTotalPoints);
+                if (modalPointsDisplay) modalPointsDisplay.textContent = String(newTotalPoints);
+                if (approveButton) approveButton.dataset.pointsAwarded = 'true';
+            }
+
+            if (status) {
+                status.textContent = '承認済み（デモ）';
+                status.className = 'text-[9px] bg-emerald-100 text-emerald-800 border border-emerald-200 px-1.5 py-0.5 rounded font-bold';
+            }
+            if (queueStatus) {
+                queueStatus.textContent = '承認済み：生徒のポートフォリオに反映しました（デモ）';
+                queueStatus.className = 'text-[10px] text-emerald-700 font-bold';
+            }
+            if (pendingCount) {
+                pendingCount.textContent = '0件 承認待ち';
+                pendingCount.className = 'bg-emerald-100 text-emerald-800 text-[9px] px-2 py-0.5 rounded-full font-bold';
+            }
+            if (approveButton) {
+                approveButton.textContent = '承認済み';
+                approveButton.disabled = true;
+                approveButton.className = 'w-full bg-slate-300 text-slate-600 text-[10px] font-bold py-1.5 rounded-lg cursor-not-allowed';
+            }
+            const certificateButton = document.getElementById('portfolio-certificate-button');
+            if (certificateButton) {
+                certificateButton.classList.remove('hidden');
+            }
+            if (notice) {
+                notice.textContent = '運営によって承認されました（デモ）。認定証を確認できるようになりました。';
+                notice.className = 'text-[10px] rounded-lg p-2 bg-emerald-50 text-emerald-700 border border-emerald-200';
+            }
+            updatePortfolioStats();
+            if (newTotalPoints !== null) {
+                if (notice) {
+                    notice.textContent = '運営によって承認されました（デモ）。認定証を確認でき、' + awardedPoints + 'ptが付与されました。';
+                }
+                alert('ポートフォリオを承認しました（デモ）。' + awardedPoints + 'ptを付与しました。現在の合計は' + newTotalPoints + 'ptです。');
             } else {
-                studentField.classList.add('hidden');
+                alert('この活動記録はすでに承認済みです。ポイントの二重付与はありません。');
             }
         }
 
-        function handleAuthSubmit(e) {
-            e.preventDefault();
-            const lastName = document.getElementById('reg-last-name').value.trim() || "登録";
-            const firstName = document.getElementById('reg-first-name').value.trim() || "ユーザー";
-            const school = document.getElementById('reg-school').value.trim() || "学校未設定";
-            const grade = document.getElementById('reg-grade').value;
 
-            const fullName = `${lastName} ${firstName}`;
+        // 探究ポートフォリオを画面内でプレビューし、ユーザー操作から印刷/PDF保存する。
+        function exportPortfolioPDF() {
+            const getText = (id, fallback = '未記入') => {
+                const el = document.getElementById(id);
+                const value = el ? el.textContent.trim() : '';
+                return value || fallback;
+            };
+            const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+            const report = document.getElementById('portfolio-print-report');
+            const documentArea = document.getElementById('portfolio-print-document');
+            if (!report || !documentArea) {
+                alert('PDF出力画面を読み込めませんでした。ページを再読み込みしてください。');
+                return;
+            }
 
-            document.getElementById('profile-name').innerText = fullName;
-            document.getElementById('profile-school').innerText = school;
-            document.getElementById('profile-grade').innerText = grade;
+            const name = getText('profile-name', '未登録ユーザー');
+            const status1 = getText('portfolio-status-1', '一時保存');
+            const insight1 = getText('portfolio-insight-1');
+            const growth1 = getText('portfolio-growth-1');
+            const certificate1 = status1.includes('承認済み') ? '認定番号：CERT-2026-8802' : '認定証：未発行';
+            const currentDate = new Date().toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' });
 
-            document.getElementById('badge-modal-name').innerText = fullName;
-            document.getElementById('badge-modal-school').innerText = school;
-            document.getElementById('badge-modal-grade').innerText = grade;
-
-            closeModal('modal-auth');
-            alert(`登録完了: ${fullName} 様 (${school} ${grade})`);
+            documentArea.innerHTML = `
+                <header style="border-bottom:3px solid #0f766e;padding-bottom:12px;margin-bottom:18px">
+                    <div class="print-meta">ミッカリ｜探究学習・活動記録</div>
+                    <h1>探究ポートフォリオ</h1>
+                    <div class="print-meta">氏名：${esc(name)}　／　出力日：${esc(currentDate)}</div>
+                </header>
+                <h2>活動実績サマリー</h2>
+                <div class="print-grid">
+                    <div class="print-stat"><span class="print-label">活動回数</span><strong>${esc(getText('stats-activity-count'))}回</strong></div>
+                    <div class="print-stat"><span class="print-label">累計活動時間</span><strong>${esc(getText('stats-activity-hours'))}時間</strong></div>
+                    <div class="print-stat"><span class="print-label">累計獲得ポイント</span><strong>${esc(getText('stats-earned-points'))}pt</strong></div>
+                    <div class="print-stat"><span class="print-label">承認済み記録</span><strong>${esc(getText('stats-approved-count'))}件</strong></div>
+                    <div class="print-stat"><span class="print-label">現在使えるポイント</span><strong>${esc(getText('stats-current-points'))}pt</strong></div>
+                    <div class="print-stat"><span class="print-label">累計利用ポイント</span><strong>${esc(getText('stats-used-points'))}pt</strong></div>
+                </div>
+                <h2>活動分野ごとの実績</h2>
+                <div class="print-card">
+                    <p>買い物支援：${esc(getText('stats-shopping-label'))}</p>
+                    <p>地域清掃：${esc(getText('stats-cleaning-label'))}</p>
+                    <p>地域イベント：${esc(getText('stats-event-label'))}</p>
+                </div>
+                <h2>活動記録</h2>
+                <article class="print-card">
+                    <h3 style="font-size:16px;font-weight:700;margin:0 0 8px">【買い物支援】お米（5kg）の運搬補助</h3>
+                    <p><span class="print-status">${esc(status1)}</span></p>
+                    <p><strong>気づき・地域課題</strong><br>${esc(insight1)}</p>
+                    <p><strong>自分の成長・学んだ力</strong><br>${esc(growth1)}</p>
+                    <p class="print-meta">${esc(certificate1)}</p>
+                </article>
+                <article class="print-card">
+                    <h3 style="font-size:16px;font-weight:700;margin:0 0 8px">【地域イベント】中央自治会館 設営サポート</h3>
+                    <p><span class="print-status">承認済み（デモ）</span></p>
+                    <p><strong>認定番号</strong><br>CERT-2026-8801</p>
+                    <p><strong>気づき・地域課題</strong><br>地域コミュニティの高齢化によるイベント運営人手の不足を発見。</p>
+                    <p><strong>自分の成長・学んだ力</strong><br>自主的に周囲の大人と連携してスムーズに作業を進める実行力。</p>
+                </article>
+                <p class="print-note">この資料はミッカリのプロトタイプに登録されたデモ情報をもとに作成しています。活動時間・分野別回数などにはサンプル値が含まれる場合があります。正式な活動証明書・公的証明書ではありません。</p>
+            `;
+            report.classList.add('is-open');
+            report.setAttribute('aria-hidden', 'false');
         }
+
+        function printPortfolioPDF() {
+            // 新しい印刷用ウィンドウをクリック操作の中で開く。失敗時は現在の画面を印刷する。
+            const report = document.getElementById('portfolio-print-document');
+            if (!report || !report.innerHTML.trim()) {
+                alert('PDFにする内容が見つかりません。いったんプレビューを閉じて、もう一度PDF出力を押してください。');
+                return;
+            }
+            const printWindow = window.open('', '_blank');
+            if (printWindow) {
+                const printStyles = `
+                    <style>
+                        @page { size: A4; margin: 16mm; }
+                        * { box-sizing: border-box; }
+                        body { margin: 0; color: #111827; font-family: Arial, "Noto Sans JP", sans-serif; font-size: 14px; line-height: 1.7; }
+                        h1 { font-size: 28px; margin: 0 0 8px; }
+                        h2 { font-size: 18px; margin: 26px 0 8px; padding-bottom: 6px; border-bottom: 1px solid #cbd5e1; }
+                        .print-meta { color: #475569; font-size: 12px; }
+                        .print-card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin: 10px 0; break-inside: avoid; }
+                        .print-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+                        .print-stat { border: 1px solid #dbeafe; background: #f8fafc; border-radius: 8px; padding: 12px; }
+                        .print-stat strong { display: block; font-size: 22px; }
+                        .print-label { color: #475569; font-size: 11px; }
+                        .print-status { display: inline-block; border: 1px solid #94a3b8; border-radius: 20px; padding: 2px 9px; font-size: 11px; }
+                        .print-note { margin-top: 28px; padding-top: 10px; border-top: 1px solid #cbd5e1; color: #64748b; font-size: 11px; }
+                        @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+                    </style>`;
+                printWindow.onload = function () {
+                    printWindow.onload = null;
+                    printWindow.focus();
+                    printWindow.print();
+                };
+                printWindow.document.open();
+                printWindow.document.write('<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>ミッカリ 探究ポートフォリオ</title>' + printStyles + '</head><body>' + report.innerHTML + '</body></html>');
+                printWindow.document.close();
+                printWindow.focus();
+                return;
+            }
+            alert('印刷用の新しい画面がブロックされました。ブラウザのポップアップを許可して、もう一度押してください。');
+        }
+
+        function closePortfolioPDFPreview() {
+            const report = document.getElementById('portfolio-print-report');
+            if (report) {
+                report.classList.remove('is-open');
+                report.setAttribute('aria-hidden', 'true');
+            }
+        }
+
+        // 複数市管理・安全審査デモ（本番の自治体認証・DBとは接続していません）
+        function changeAdminCity() {
+            const city = document.getElementById('admin-city-select')?.value || '自治体';
+            const status = document.getElementById('admin-city-status');
+            if (status) status.textContent = `${city}の管理画面を表示中。依頼・利用者・活動を地域ごとに管理し、共通システムで連携する想定です。`;
+        }
+        function updateAdminPermission() {
+            const role = document.getElementById('admin-permission')?.value || '地域管理者';
+            const status = document.getElementById('admin-city-status');
+            if (status) status.textContent += ` 現在のデモ権限：${role}。本番ではログインした職員の権限に応じて閲覧・操作範囲を制限します。`;
+        }
+        function reviewSafetyRequest(result) {
+            const card = document.getElementById('admin-safety-request');
+            const output = document.getElementById('admin-safety-result');
+            if (!card || !output) return;
+            if (result === 'approved') {
+                output.textContent = 'デモ上で「承認済み」にしました。実際の承認では担当者が内容を確認する必要があります。';
+                output.className = 'text-xs text-emerald-700 font-bold';
+            } else {
+                output.textContent = 'デモ上で「差し戻し」にしました。募集者へ修正内容を伝える想定です。';
+                output.className = 'text-xs text-rose-700 font-bold';
+            }
+        }
+
+        // 初回入口の選択：閲覧だけなら公開情報に限定して表示する
+        function enterPublicBrowse() {
+            const gate = document.getElementById('welcome-gate');
+            if (gate) gate.classList.add('hidden');
+            document.querySelector('header')?.classList.add('hidden');
+            document.querySelectorAll('.prototype-notice, #student-badge-alert, #auth-success-notice').forEach(el => el.classList.add('hidden'));
+            ['mode-student','mode-citizen','mode-admin'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
+            document.querySelector('nav.fixed')?.classList.add('hidden');
+            const zone = document.getElementById('public-browse-zone');
+            if (zone) { zone.classList.remove('hidden'); zone.scrollIntoView({behavior:'smooth', block:'start'}); }
+            const main = document.getElementById('main-scroll-area');
+            if (main) main.classList.remove('hidden');
+        }
+        function enterRegistration() {
+            document.getElementById('welcome-gate')?.classList.add('hidden');
+            openModal('modal-auth');
+            setAuthMode('register');
+        }
+
+        // 初期表示は入口画面。登録後はアプリ内でも公開情報を引き続き閲覧できる。
+        initializeLiveRegistrationChecks();
+        updatePortfolioStats();
+        setAuthMode('register');
+        renderStudentChatEntry();
     </script>
+
+    <section id="portfolio-print-report" aria-hidden="true">
+        <div id="portfolio-print-panel">
+            <div id="portfolio-print-toolbar">
+                <div>
+                    <strong>PDF出力プレビュー</strong>
+                    <div style="font-size:12px;color:#475569">内容を確認して「印刷・PDFに保存」を押してください。</div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button type="button" onclick="printPortfolioPDF()" style="background:#0f766e;color:#fff;padding:9px 13px;border-radius:9px;font-weight:700">印刷・PDFに保存</button>
+                    <button type="button" onclick="closePortfolioPDFPreview()" style="background:#e2e8f0;color:#1e293b;padding:9px 13px;border-radius:9px;font-weight:700">閉じる</button>
+                </div>
+            </div>
+            <article id="portfolio-print-document"></article>
+        </div>
+    </section>
+
 </body>
 </html>
